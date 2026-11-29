@@ -4,6 +4,7 @@ export const WALLET_MAX_LEVEL = 8;
 export const MAX_UPGRADE_LEVEL = 10;
 export const MAX_TEAM_SLOTS = 11;
 
+const BOSS_MODES = new Set(["frenzy", "bellstorm", "regen", "commoner", "frost", "guards"]);
 const ABILITY_TIMER_START = { gift: 3, heal: 3, heal_cleanse: 3, mark: 8, timewarp: 4 };
 const PERIODIC_ABILITIES = new Set([
   "cleanse",
@@ -18,24 +19,8 @@ const PERIODIC_ABILITIES = new Set([
   "timewarp",
   "turret",
 ]);
-const INTRINSIC_MOUSE_TRAITS = new Map([
-  ["m29", ["anchor"]],
-  ["m30", ["warm"]],
-  ["m32", ["armorbite"]],
-  ["m33", ["armorbite"]],
-  ["m35", ["ink"]],
-  ["m36", ["deathfreeze"]],
-  ["m38", ["leap"]],
-  ["m39", ["charge"]],
-  ["m40", ["frostproof"]],
-  ["m42", ["flying"]],
-  ["m44", ["flying", "bomber"]],
-  ["m45", ["flying"]],
-  ["m46", ["rewind"]],
-  ["m49", ["poison"]],
-  ["m50", ["split"]],
-  ["m51", ["decoy"]],
-  ["m53", ["commander"]],
+const PRECISE_PERIODIC_ABILITIES = new Set([
+  "gift", "mark", "turret", "cleanse", "thunder", "pendulum", "time_rewind",
 ]);
 const MULTI_TARGET_ABILITIES = new Set([
   "area",
@@ -115,6 +100,16 @@ export class BattleEngine {
 
     this.catalog = catalog;
     this.stage = stage;
+    this.stageEvents = stage.events ?? [];
+    this.stagePulses = this.stageEvents.filter(({ kind }) => kind === "wind" || kind === "lightning")
+      .map((event) => ({
+        ...event,
+        startTick: Math.max(0, round((event.at ?? 0) / STEP)),
+        intervalTicks: event.every > 0 ? Math.max(1, round(event.every / STEP)) : 0,
+      }));
+    this.timeStops = this.stageEvents.filter(({ kind }) => kind === "timestop");
+    this.mudZones = this.stageEvents.filter(({ kind }) => kind === "mud");
+    this.timeStopped = false;
     this.team = team;
     this.teamSlots = teamSize;
     this.random = createRng(seed);
@@ -125,9 +120,20 @@ export class BattleEngine {
 
     const invalidIds = team.map((entry) => entry.id).filter((id) => !this.catById.has(id));
     if (invalidIds.length) throw new Error(`unknown cats in team: ${invalidIds.join(", ")}`);
+    if (stage.boss_mode != null) {
+      if (!BOSS_MODES.has(stage.boss_mode)) throw new Error(`unknown boss mode: ${stage.boss_mode}`);
+      if (!this.mouseById.has(stage.boss) || !stage.waves.some((wave) => wave.mouse === stage.boss)) {
+        throw new Error("a weekly boss stage must spawn its declared boss");
+      }
+      if (stage.boss_mode === "commoner" &&
+        team.some(({ id }) => !["C", "B"].includes(this.catById.get(id).tier))) {
+        throw new Error("the commoner boss mode only allows C and B cats");
+      }
+    }
 
     this.time = 0;
     this.tickCount = 0;
+    this.timeLimitTicks = round((stage.time_limit ?? 0) / STEP);
     this.money = (catalog.rules.start_coins ?? 150) + (this.items.has("start_coins") ? 300 : 0);
     this.walletLevel = 1;
     const cannonLevel = itemLevel(items, "cannon_lv:");
@@ -147,6 +153,9 @@ export class BattleEngine {
     this.mouseBaseHp = this.mouseBaseMax;
     this.result = "playing";
     this.bossDamage = 0;
+    this.bossStartTick = null;
+    this.bossHealed = 0;
+    this.bossGuards = [];
     this.units = [];
     this.spawns = [];
     this.triggers = [];
@@ -187,8 +196,11 @@ export class BattleEngine {
     this.spawns.sort((a, b) => a.at - b.at);
   }
 
-  get timeLimit() {
-    return this.stage.time_limit ?? 0;
+  get bossScore() {
+    const net = Math.max(0, this.bossDamage - this.bossHealed);
+    const modeFactor = this.stage.boss_mode === "regen" ? 1.2 : 1;
+    const guardFactor = 1 + 0.2 * this.bossGuards.filter((guard) => guard.hp <= 0).length;
+    return round(net * modeFactor * guardFactor);
   }
 
   get maxMoney() {
@@ -252,7 +264,7 @@ export class BattleEngine {
     const { id, level } = this.team[slot];
     const cat = this.catById.get(id);
     this.money -= cat.cost;
-    this.slotCooldowns[slot] = cat.cooldown;
+    this.slotCooldowns[slot] = cat.cooldown * (this.stage.boss_mode === "frost" ? 0.7 : 1);
     const growth = 1 + (this.catalog.rules.level_growth ?? 0.1) * (level - 1);
     const unit = this.makeUnit("cat", cat, 895, {
       hp: round(cat.hp * growth),
@@ -298,10 +310,7 @@ export class BattleEngine {
 
   makeUnit(side, data, x, stats, traits = []) {
     const isMouse = side === "mouse";
-    const effectiveTraits = new Set([
-      ...traits,
-      ...(isMouse ? INTRINSIC_MOUSE_TRAITS.get(data.id) ?? [] : []),
-    ]);
+    const effectiveTraits = new Set(traits);
     const unit = {
       uid: this.nextUid++,
       side,
@@ -335,7 +344,7 @@ export class BattleEngine {
       knockbackFrom: x,
       knockbackTo: x,
       frozen: 0,
-      rage: effectiveTraits.has("rage"),
+      rage: effectiveTraits.has("rage") || (isMouse && this.stage.chapter >= 7 && data.tier === "A"),
       frostproof: effectiveTraits.has("frostproof"),
       leap: effectiveTraits.has("leap"),
       chargeTicks: effectiveTraits.has("charge") ? 200 : 0,
@@ -345,6 +354,7 @@ export class BattleEngine {
       landed: false,
       bomber: effectiveTraits.has("bomber"),
       bombRetreat: 0,
+      lightningrod: effectiveTraits.has("lightningrod"),
       warm: effectiveTraits.has("warm"),
       anchor: effectiveTraits.has("anchor"),
       armorbite: effectiveTraits.has("armorbite"),
@@ -355,6 +365,8 @@ export class BattleEngine {
       rewind: effectiveTraits.has("rewind"),
       rewindNext: effectiveTraits.has("rewind") ? this.tickCount + 400 : 0,
       recentDamage: [],
+      mazeX: x,
+      mazeNext: this.stage.twist === "pendulum_maze" ? [0, 0, 0] : null,
       split: effectiveTraits.has("split"),
       splitDepth: 0,
       phantom: false,
@@ -368,6 +380,7 @@ export class BattleEngine {
         (PERIODIC_ABILITIES.has(data.ability) ? data.ability_value : 0),
       expiresAt: 0,
       turret: null,
+      attackCount: 0,
       burnUntil: 0,
       burnNextTick: 0,
       burnDamage: 0,
@@ -379,7 +392,7 @@ export class BattleEngine {
     return unit;
   }
 
-  spawnMouse(mouse, x = null, scale = 1, traits = []) {
+  spawnMouse(mouse, x = null, scale = 1, traits = [], isWave = false) {
     const multiplier = this.stage.scale * scale;
     const startX = x ?? (mouse.ability === "tunnel" ? 95 + mouse.ability_value : 105);
     this.units.push(
@@ -396,21 +409,70 @@ export class BattleEngine {
       ),
     );
     const spawned = this.units.at(-1);
-    if (this.stage.twist === "mirage" && spawned && mouse.tier !== "S") {
+    if (traits.includes("decoy")) {
+      const offsets = this.stage.twist === "hide_and_seek" ? [-12, 0, 12] : [-12, 12];
+      for (const offset of offsets) this.spawnForestUnit(spawned, offset, true);
+    }
+    if (isWave && this.stage.twist === "mirage" && mouse.tier !== "S") {
       this.mirageCount++;
       if (this.mirageCount % 2 === 0) {
-        spawned.phantom = true;
-        spawned.hp = 1;
-        spawned.maxHp = 1;
-        spawned.money = 0;
-        spawned.revive = 0;
+        const last = this.units.at(-1);
+        last.phantom = true;
+        last.hp = 1;
+        last.maxHp = 1;
+        last.money = 0;
+        last.revive = 0;
       }
-    }
-    if (spawned && mouse.id === "m51") {
-      for (const offset of [-12, 12]) this.spawnForestUnit(spawned, offset, true);
     }
     if (mouse.tier === "A" || mouse.tier === "S") {
       this.emit("boss", { id: mouse.id, tier: mouse.tier, time: this.time });
+    }
+    return spawned;
+  }
+
+  tickBoss() {
+    const mode = this.stage.boss_mode;
+    if (!mode) return;
+    const boss = this.units.find((unit) =>
+      unit.side === "mouse" && unit.id === this.stage.boss && !unit.dead && unit.hp > 0);
+    if (!boss) return;
+    if (this.bossStartTick === null) {
+      this.bossStartTick = this.tickCount;
+      if (mode === "frenzy") {
+        boss.atk = round(boss.atk * 1.5);
+        boss.speed *= 1.5;
+      }
+      const guard = mode === "guards" && this.mouseById.get("m9");
+      if (guard) {
+        for (const offset of [30, 60]) {
+          this.bossGuards.push(this.spawnMouse(guard, boss.x + offset));
+        }
+      }
+      return;
+    }
+    const elapsed = this.tickCount - this.bossStartTick;
+    if (elapsed % 600 === 0) {
+      const mouse = this.mouseById.get("m7");
+      if (mouse) {
+        const count = mode === "bellstorm" ? 8 : 4;
+        for (let i = 0; i < count; i++) this.spawnMouse(mouse, boss.x + 10 + 12 * i);
+        this.emit("boss-bell", { count, time: this.time });
+      }
+    }
+    if (elapsed % 1000 === 0) {
+      const damage = 3 * this.effectiveAttack(boss);
+      for (const cat of this.units) {
+        if (cat.side !== "cat" || cat.dead || cat.hp <= 0 || Math.abs(cat.x - boss.x) > 450) continue;
+        this.damage(cat, damage, null, "boss-ultimate", true);
+        this.shove(cat, 80, 18);
+      }
+      this.emit("boss-ultimate", { id: boss.id, time: this.time });
+    }
+    if (mode === "regen" && elapsed % 750 === 0) {
+      const healing = (boss.maxHp - boss.hp) * 0.03;
+      boss.hp += healing;
+      this.bossHealed += healing;
+      this.emit("boss-heal", { amount: healing, time: this.time });
     }
   }
 
@@ -485,15 +547,16 @@ export class BattleEngine {
     if (cycle === 0 && last === 0) return true;
     const elapsed = time - (event.at ?? 0);
     if (elapsed < 0) return false;
-    const phase = cycle > 0 ? elapsed % cycle : elapsed;
-    return phase + 1e-9 < last;
+    const phase = cycle > 0 ? elapsed - Math.floor(elapsed / cycle) * cycle : elapsed;
+    return phase < last;
   }
 
   attackRange(unit, range) {
     let result = this.stage.modifier === "fog" ? Math.min(range, 250) : range;
-    for (const event of this.stage.events ?? []) {
-      if (event.kind !== "sandstorm" || !this.eventActive(event) || this.isLit(unit)) continue;
-      result = Math.min(result, event.value ?? 200);
+    for (const event of this.stageEvents) {
+      const limitsRange = event.kind === "sandstorm" && this.eventActive(event) ||
+        event.kind === "eclipse" && unit.side === "cat" && this.eventActive(event, this.tickCount * STEP);
+      if (limitsRange && !this.isLit(unit)) result = Math.min(result, event.value || 200);
     }
     return result;
   }
@@ -515,7 +578,7 @@ export class BattleEngine {
       return attacker.side === "mouse" &&
         (!attacker.kind || attacker.kind === "split" || attacker.kind === "marshal_guard");
     }
-    if (attacker.side === "neutral" || target.side === "neutral") return false;
+    if (attacker.side === "neutral" || target.side === "neutral" || attacker.kind === "treasure") return false;
     if (attacker.side === target.side) return false;
     if (attacker.side === "cat" && target.side === "mouse") {
       if (
@@ -555,31 +618,35 @@ export class BattleEngine {
     if (
       unit.side === "mouse" &&
       unit.ability === "eclipse_king" &&
-      (this.stage.events ?? []).some((event) => event.kind === "eclipse" && this.eventActive(event))
+      this.stageEvents.some((event) => event.kind === "eclipse" && this.eventActive(event, this.tickCount * STEP))
     ) return Math.max(unit.dodge, 0.3);
     return unit.dodge;
   }
 
+  catAura(unit, kind) {
+    let value = 0;
+    for (const other of this.units) {
+      if (other.side === "cat" && !other.dead && other.hp > 0 && other.ability === "aura" &&
+        other.auraKind === kind && other.auraRadius > 0 && Math.abs(other.x - unit.x) <= other.auraRadius) {
+        value = Math.max(value, other.abilityValue);
+      }
+    }
+    return value;
+  }
+
   effectiveAttack(unit) {
     if (unit.side === "cat") {
-      let gift = 0;
-      for (const other of this.units) {
-        if (
-          other.side === "cat" &&
-          other.ability === "aura" &&
-          other.auraKind === "rally" &&
-          Math.abs(other.x - unit.x) <= (other.auraRadius ?? 0)
-        ) gift = Math.max(gift, other.abilityValue);
-      }
-      if (unit.giftAtkUntil > this.tickCount) gift = Math.max(gift, 0.25);
-      return unit.atk * (1 + gift);
+      const gift = unit.giftAtkUntil > this.tickCount ? 0.25 : 0;
+      return unit.atk * (1 + Math.max(this.catAura(unit, "rally"), gift));
     }
+    let attack = unit.atk;
     if (
       unit.side === "mouse" &&
       unit.ability === "eclipse_king" &&
-      (this.stage.events ?? []).some((event) => event.kind === "eclipse" && this.eventActive(event))
-    ) return unit.atk * (unit.abilityValue || 1.5);
-    return unit.atk;
+      this.stageEvents.some((event) => event.kind === "eclipse" && this.eventActive(event, this.tickCount * STEP))
+    ) attack *= unit.abilityValue || 1.5;
+    if (unit.side === "mouse" && this.stage.twist === "countdown" && this.tickCount >= 9000) attack *= 3;
+    return attack;
   }
 
   deathFreeze(unit) {
@@ -592,6 +659,7 @@ export class BattleEngine {
   }
 
   enemiesInFront(unit, range) {
+    if (unit.side === "mouse" && unit.bomber) return [];
     const direction = unit.side === "cat" ? -1 : 1;
     const attackRange = this.attackRange(unit, range);
     return this.units
@@ -613,6 +681,26 @@ export class BattleEngine {
     return unit.side === "cat" ? unit.x - 95 : 905 - unit.x;
   }
 
+  heldBehindTreasure(unit, targets, range) {
+    return targets.some((target) => target.kind !== "treasure") || this.baseDistance(unit) <= range;
+  }
+
+  conjureKitten(unit) {
+    unit.attackCount++;
+    if (unit.attackCount % 3 !== 0) return;
+    unit.kittens = (unit.kittens ?? []).filter((kitten) =>
+      !kitten.dead && kitten.hp > 0 && this.tickCount < kitten.expiresAt);
+    if (unit.kittens.length >= 2) return;
+    const kitten = this.makeUnit("cat", {
+      id: "kitten", tier: "C", range: 40, speed: 50, interval: 1.2,
+      ability: "none", ability_value: 0, knockbacks: 0,
+    }, unit.x, { hp: round(unit.maxHp * 0.2), atk: round(unit.atk * 0.4) });
+    kitten.kind = "kitten";
+    kitten.expiresAt = this.tickCount + 500;
+    unit.kittens.push(kitten);
+    this.units.push(kitten);
+  }
+
   damage(target, rawDamage, source = null, cause = "attack", ignoreDodge = false) {
     if (!target || target.dead) return false;
     if (target.side === "mouse" && target.markUntil > this.tickCount) {
@@ -622,9 +710,8 @@ export class BattleEngine {
       this.emit("miss", { id: target.id, time: this.time });
       return false;
     }
-    const armorBite = source?.side === "mouse" && source.armorbite && target.side === "cat"
-      ? Math.min(400, target.maxHp * 0.04)
-      : 0;
+    if (target.side === "cat") rawDamage *= 1 - this.catAura(target, "guard");
+    const armorBite = target.side === "cat" && target.armorbite ? Math.min(400, target.maxHp * 0.04) : 0;
     const amount = Math.max(1, round(rawDamage * (1 - target.armor))) + armorBite;
     if (target.side === "mouse" && target.id === this.stage.boss) {
       this.bossDamage += Math.min(amount, target.hp);
@@ -667,11 +754,15 @@ export class BattleEngine {
         this.stats.beaten++;
         if (source?.side === "cat") bump(this.telemetry.killsByCat, source.id);
         this.deathFreeze(target);
+        if (target.flying && this.stage.twist === "balloon_war") {
+          const mouse = this.mouseById.get("m1");
+          if (mouse) this.spawnMouse(mouse, target.x);
+        }
         if (target.split) {
           this.spawnForestUnit(target, -12, false);
           this.spawnForestUnit(target, 12, false);
         }
-      } else if (target.side === "cat" && target.kind !== "turret") {
+      } else if (target.side === "cat" && !target.kind) {
         this.stats.catsLost++;
         bump(this.telemetry.deathsByCat, target.id);
         if (!(target.id in this.telemetry.firstDeathAt)) {
@@ -723,15 +814,16 @@ export class BattleEngine {
       if (unit.rageImmune > 0) return false;
       if (direct && this.stage.modifier === "heatwave") duration *= 0.5;
       if (direct) {
-        for (const event of this.stage.events ?? []) {
+        for (const event of this.stageEvents) {
           if (event.kind === "heatwave" && this.eventActive(event)) {
-            duration *= event.value ?? 0.5;
+            duration *= event.value ?? 0;
           }
         }
       }
       if (direct && unit.frostproof) duration *= 0.3;
       if (direct && this.hasWarmAura(unit)) duration *= 0.5;
     }
+    if (unit.side === "cat" && this.stage.modifier === "icefield") duration *= 2;
     unit.frozen = Math.max(unit.frozen, duration);
     if (unit.side === "mouse") this.addRage(unit, direct ? 12 * duration : 30);
     return true;
@@ -768,6 +860,8 @@ export class BattleEngine {
   }
 
   hit(unit) {
+    if (unit.kind === "decoy") return;
+    if (unit.ability === "conjure") this.conjureKitten(unit);
     const range = this.attackRange(unit, unit.range);
     const targets = this.enemiesInFront(unit, range);
     const primary = targets[0];
@@ -801,13 +895,14 @@ export class BattleEngine {
     switch (unit.ability) {
       case "area":
       case "rocket": {
-        const ranged = unit.range >= 100;
-        let radius = ranged ? 60 : unit.range;
+        const ranged = range >= 100;
+        let radius = ranged ? 60 : range;
         if (unit.ability === "rocket") radius = unit.abilityValue;
-        const center = ranged
+        const center = ranged || primary.kind === "caravan"
           ? primary.x
-          : unit.x + (unit.side === "cat" ? -1 : 1) * unit.range / 2;
-        for (const target of this.units) {
+          : unit.x + (unit.side === "cat" ? -1 : 1) * range / 2;
+        for (let i = 0, n = this.units.length; i < n; i++) {
+          const target = this.units[i];
           if (target !== unit && !target.dead && this.canTarget(unit, target) && Math.abs(target.x - center) <= radius) {
             this.damage(target, damage, unit, unit.ability);
           }
@@ -822,7 +917,8 @@ export class BattleEngine {
         break;
       case "pierce":
         this.damage(primary, damage, unit, "pierce");
-        for (const target of this.units) {
+        for (let i = 0, n = this.units.length; i < n; i++) {
+          const target = this.units[i];
           const behind = (target.x - primary.x) * (unit.side === "cat" ? -1 : 1);
           if (this.canTarget(unit, target) && !target.dead && target !== primary && behind > 0 && behind <= 160) {
             this.damage(target, damage * unit.abilityValue, unit, "pierce-secondary");
@@ -830,22 +926,38 @@ export class BattleEngine {
         }
         break;
       case "freeze":
-        for (const target of this.units) {
+        for (let i = 0, n = this.units.length; i < n; i++) {
+          const target = this.units[i];
           if (!target.dead && this.canTarget(unit, target) && Math.abs(target.x - primary.x) <= 70) {
             this.damage(target, damage, unit, "freeze");
             this.control(target, target.tier === "S" ? unit.abilityValue / 2 : unit.abilityValue, true);
           }
         }
         break;
-      case "lightning":
-        this.damage(primary, damage, unit, "lightning");
-        for (const target of this.units) {
-          if (!target.dead && this.canTarget(unit, target)) {
-            if (target !== primary) this.damage(target, damage * unit.abilityValue, unit, "lightning-secondary");
-            this.shove(target, 25, 10);
+      case "lightning": {
+        const diverted = unit.side === "cat" && this.units.some((target) =>
+          target.side === "mouse" && !target.dead && target.lightningrod);
+        const strike = (target, amount, cause) => {
+          const factor = diverted && target.side === "mouse" && !target.lightningrod ? 0.3 : 1;
+          this.damage(target, amount * factor, unit, cause);
+          this.shove(target, 25, 10);
+        };
+        strike(primary, damage, "lightning");
+        for (let i = 0, n = this.units.length; i < n; i++) {
+          const target = this.units[i];
+          if (target !== primary && !target.dead && this.canTarget(unit, target)) {
+            strike(target, damage * unit.abilityValue, "lightning-secondary");
           }
         }
         break;
+      }
+      case "antiair": {
+        const airborneSpecies = primary.side === "mouse" && primary.flying;
+        if (this.damage(primary, damage * (airborneSpecies ? 2 : 1), unit, "antiair") && airborneSpecies) {
+          primary.grounded = Math.max(primary.grounded, unit.abilityValue);
+        }
+        break;
+      }
       case "slow":
         this.damage(primary, damage, unit, "slow");
         primary.slowed = 2.5;
@@ -859,7 +971,7 @@ export class BattleEngine {
         }
         break;
       case "knockback": {
-        const areaTargets = unit.side === "mouse" && unit.range >= 60 ? targets : [primary];
+        const areaTargets = unit.side === "mouse" && range >= 60 ? targets : [primary];
         for (const target of areaTargets) this.damage(target, damage, unit, "knockback");
         if (this.random() < unit.abilityValue) {
           for (const target of areaTargets) this.shove(target, 70, 22);
@@ -880,7 +992,8 @@ export class BattleEngine {
   tickAbility(unit, delta) {
     if (!PERIODIC_ABILITIES.has(unit.ability)) return;
     unit.abilityTimer -= delta;
-    if (unit.abilityTimer > 0) return;
+    const timeoutTolerance = PRECISE_PERIODIC_ABILITIES.has(unit.ability) ? 1e-9 : 0;
+    if (unit.abilityTimer > timeoutTolerance) return;
     if (unit.ability === "heal") {
       unit.abilityTimer = 3;
       this.emit("ability", { ability: "heal", side: unit.side, id: unit.id, time: this.time });
@@ -892,7 +1005,7 @@ export class BattleEngine {
           target.hp < target.maxHp
         ) {
           const before = target.hp;
-          let healing = unit.abilityValue * (this.effectiveAttack(unit) / 15);
+          let healing = unit.abilityValue * (unit.atk / 15);
           if (target.side === "cat" && target.poisonUntil > this.tickCount) healing *= 0.4;
           target.hp = Math.min(target.maxHp, target.hp + healing);
           if (unit.side === "cat") bump(this.telemetry.healingByCat, unit.id, target.hp - before);
@@ -910,7 +1023,7 @@ export class BattleEngine {
         const before = target.hp;
         target.hp = Math.min(
           target.maxHp,
-          target.hp + unit.abilityValue * (this.effectiveAttack(unit) / 15),
+          target.hp + unit.abilityValue * (unit.atk / 15),
         );
         if (unit.side === "cat") bump(this.telemetry.healingByCat, unit.id, target.hp - before);
       }
@@ -920,7 +1033,8 @@ export class BattleEngine {
       unit.abilityTimer = 10;
       this.emit("ability", { ability: "timewarp", side: unit.side, id: unit.id, time: this.time });
       for (const target of this.units) {
-        if (!target.dead && this.canTarget(unit, target) && Math.abs(target.x - unit.x) <= 500) {
+        if (target.side !== unit.side && !target.dead && (target.kind !== "caravan" || unit.side === "mouse") &&
+          Math.abs(target.x - unit.x) <= 500) {
           this.shove(target, unit.abilityValue, 30);
           this.control(target, 1.5, false);
         }
@@ -949,7 +1063,7 @@ export class BattleEngine {
           dodge: 0,
           knockbacks: 0,
         },
-        Math.min(905, unit.x + 60),
+        unit.x + 60,
         { hp: 300, atk: round(unit.atk * 0.5) },
       );
       turret.kind = "turret";
@@ -988,7 +1102,7 @@ export class BattleEngine {
     if (unit.ability === "cleanse") {
       unit.abilityTimer = unit.abilityValue;
       for (const target of this.units) {
-        if (target.side === unit.side && !target.dead && Math.abs(target.x - unit.x) <= 150) {
+        if (target.side === "cat" && !target.dead && target.hp > 0 && Math.abs(target.x - unit.x) <= 150) {
           target.frozen = 0;
           target.slowed = 0;
           target.slowFactor = 1;
@@ -1033,6 +1147,99 @@ export class BattleEngine {
     }
   }
 
+  tickStageEvents() {
+    for (const event of this.stagePulses) {
+      const first = Math.max(1, event.startTick);
+      if (this.tickCount < first) continue;
+      if (this.tickCount !== first && (!event.intervalTicks || (this.tickCount - event.startTick) % event.intervalTicks)) {
+        continue;
+      }
+      if (event.kind === "wind") {
+        const shift = event.value || 60;
+        for (const unit of this.units) {
+          if (unit.dead || unit.hp <= 0 || unit.side === "neutral" ||
+            (unit.kind && !["split", "decoy", "marshal_guard"].includes(unit.kind))) continue;
+          const start = unit.side === "mouse" ? 105 : 95;
+          const clamp = (x) => Math.max(start, Math.min(905, x));
+          const x = clamp(unit.x - shift);
+          const movement = x - unit.x;
+          unit.x = x;
+          if (unit.knockback > 0) {
+            unit.knockbackFrom = clamp(unit.knockbackFrom + movement);
+            unit.knockbackTo = clamp(unit.knockbackTo + movement);
+          }
+        }
+        this.emit("wind", { shift, time: this.time });
+      } else {
+        let { from = 0, to = 0 } = event;
+        if (!from && !to) [from, to] = [95, 905];
+        const x = from + (to - from) * this.random();
+        for (const unit of [...this.units]) {
+          if (unit.side !== "neutral" && !unit.dead && unit.hp > 0 && Math.abs(unit.x - x) <= 70) {
+            this.damage(unit, event.value || 150, null, "stage-lightning", true);
+          }
+        }
+        this.emit("stage-lightning", { x, time: this.time });
+      }
+    }
+  }
+
+  isTimeStopped(unit) {
+    return this.timeStopped && (unit.side === "mouse" || (unit.side === "cat" && unit.id !== "s2" && unit.id !== "s5"));
+  }
+
+  movementFactor(unit) {
+    let factor = 1;
+    if (unit.side === "cat") {
+      for (const zone of this.mudZones) {
+        if (unit.x >= (zone.from ?? 0) && unit.x <= (zone.to ?? 0) && this.eventActive(zone, this.tickCount * STEP)) {
+          factor = Math.min(factor, 1 - Math.max(0, Math.min(1, zone.value || 0.3)));
+        }
+      }
+    }
+    if (unit.side !== "neutral") {
+      if (this.stage.twist === "slow_motion") factor *= 0.5;
+      if (this.stage.boss_mode === "frost") factor *= 0.8;
+    }
+    return factor;
+  }
+
+  tickBomber(unit, charging) {
+    const retreating = unit.bombRetreat > 0;
+    if (retreating) {
+      unit.bombRetreat = Math.max(0, unit.bombRetreat - STEP);
+      if (unit.bombRetreat < 1e-9) unit.bombRetreat = 0;
+    } else if (unit.cooldown <= 0 && this.units.some((cat) =>
+      cat.side === "cat" && !cat.dead && cat.hp > 0 && Math.abs(cat.x - unit.x) <= 20)) {
+      for (const cat of this.units) {
+        if (cat.side === "cat" && !cat.dead && cat.hp > 0 && Math.abs(cat.x - unit.x) <= 80) {
+          this.damage(cat, this.effectiveAttack(unit), null, "bomber", true);
+        }
+      }
+      unit.cooldown = unit.interval;
+      unit.bombRetreat = 2;
+      this.emit("bomb", { id: unit.id, x: unit.x, time: this.time });
+    }
+    let speed = unit.speed;
+    if (unit.slowed > 0) speed *= unit.slowFactor;
+    if (unit.dash > 0) speed *= 1.5;
+    if (charging) speed *= 2.5;
+    speed *= this.movementFactor(unit);
+    unit.x = Math.max(95, Math.min(905, unit.x + (retreating ? -speed : speed) * STEP));
+  }
+
+  tickPendulumMaze(unit) {
+    const previous = unit.mazeX;
+    unit.mazeX = unit.x;
+    if (unit.dead || unit.hp <= 0 || unit.side === "neutral" || this.isTimeStopped(unit)) return;
+    for (const [index, x] of [350, 500, 650].entries()) {
+      if (this.tickCount < unit.mazeNext[index] || Math.max(previous, unit.x) < x - 20 ||
+        Math.min(previous, unit.x) > x + 20) continue;
+      unit.mazeNext[index] = this.tickCount + 250;
+      this.shove(unit, 40, 14);
+    }
+  }
+
   step() {
     if (this.result !== "playing") return false;
     this.tickCount++;
@@ -1061,7 +1268,7 @@ export class BattleEngine {
         if (this.guardSpawned) continue;
         this.guardSpawned = true;
       }
-      this.spawnMouse(spawn.mouse, null, spawn.scale, spawn.traits);
+      this.spawnMouse(spawn.mouse, null, spawn.scale, spawn.traits, true);
     }
 
     if (
@@ -1080,18 +1287,27 @@ export class BattleEngine {
       this.spawnTwistUnit("treasure");
     }
     this.recordTimeHistory();
+    const cloudLanding = this.stage.twist === "cloud_drift" && this.tickCount % 1500 === 0;
+    for (const unit of this.units) {
+      if (unit.dead || unit.hp <= 0) continue;
+      if (unit.grounded > 0) {
+        unit.grounded = Math.max(0, unit.grounded - STEP);
+        if (unit.grounded < 1e-9) unit.grounded = 0;
+      }
+      if (cloudLanding && unit.side === "mouse" && unit.flying) unit.grounded = Math.max(unit.grounded, 5);
+    }
+    this.timeStopped = this.timeStops.some((event) => this.eventActive(event, this.tickCount * STEP));
+    this.tickStageEvents();
     this.tickWarmAura(STEP);
+    this.tickBoss();
 
     for (const unit of this.units) {
-      if (unit.dead <= 0 && unit.grounded > 0) {
-        unit.grounded = Math.max(0, unit.grounded - STEP);
-      }
       unit.hurt = Math.max(0, (unit.hurt ?? 0) - 0.08);
       if (unit.dead > 0) {
         unit.dead -= STEP;
         continue;
       }
-      if (unit.kind === "turret" && this.tickCount >= unit.expiresAt) {
+      if ((unit.kind === "turret" || unit.kind === "kitten") && this.tickCount >= unit.expiresAt) {
         unit.hp = 0;
         unit.dead = -1;
         continue;
@@ -1120,20 +1336,13 @@ export class BattleEngine {
         }
         continue;
       }
-      if (unit.kind === "treasure") {
-        unit.x -= unit.speed * STEP;
-        if (unit.x < 0) {
-          unit.hp = 0;
-          unit.dead = -1;
-        }
-        continue;
-      }
-      if (unit.rageImmune > 0) unit.rageImmune = Math.max(0, unit.rageImmune - STEP);
       if (this.stage.modifier === "moon" && unit.side === "mouse" && unit.hp < unit.maxHp) {
         unit.hp = Math.min(unit.maxHp, unit.hp + 0.01 * unit.maxHp * STEP);
       }
+      if (this.isTimeStopped(unit)) continue;
       const charging = unit.chargeTicks > 0;
       if (charging) unit.chargeTicks = Math.max(0, unit.chargeTicks - 1);
+      if (unit.rageImmune > 0) unit.rageImmune = Math.max(0, unit.rageImmune - STEP);
       if (unit.ability === "cleanse") this.tickAbility(unit, STEP);
       if (unit.knockback > 0) {
         unit.knockback -= STEP;
@@ -1148,34 +1357,54 @@ export class BattleEngine {
       }
       unit.slowed = Math.max(0, unit.slowed - STEP);
       unit.dash = Math.max(0, unit.dash - STEP);
-      unit.cooldown -= STEP * this.attackClockFactor(unit);
+      const attackDelta = STEP * this.attackClockFactor(unit);
+      unit.cooldown -= attackDelta;
+      if (unit.kind === "treasure") {
+        unit.x -= unit.speed * (unit.slowed > 0 ? unit.slowFactor : 1) * this.movementFactor(unit) * STEP;
+        if (unit.x < 0) {
+          unit.hp = 0;
+          unit.dead = -1;
+        }
+        continue;
+      }
       if (unit.ability !== "cleanse") this.tickAbility(unit, STEP);
 
+      if (unit.side === "mouse" && unit.bomber && (unit.bombRetreat > 0 || unit.x < 905)) {
+        this.tickBomber(unit, charging);
+        continue;
+      }
+
       if (unit.windup > 0) {
-        unit.windup -= STEP;
+        const targets = this.stage.twist === "treasure_camel" ? this.enemiesInFront(unit, unit.range) : [];
+        const followTreasure = targets[0]?.kind === "treasure" &&
+          !this.heldBehindTreasure(unit, targets, this.attackRange(unit, unit.range));
+        unit.windup -= attackDelta;
         if (unit.windup <= 0) {
           this.hit(unit);
           unit.cooldown = unit.interval;
         }
-        continue;
+        if (!followTreasure) continue;
       }
 
-      let target = this.enemiesInFront(unit, unit.range)[0];
-      if (unit.leap && target?.side === "cat" && unit.cooldown <= 0) {
+      const range = this.attackRange(unit, unit.range);
+      let targets = this.enemiesInFront(unit, range), target = targets[0];
+      const leaped = unit.leap && target?.side === "cat" && unit.cooldown <= 0;
+      if (leaped) {
         unit.x = Math.max(95, Math.min(865, target.x + 150));
         unit.leap = false;
-        target = this.enemiesInFront(unit, unit.range)[0];
-        continue;
+        targets = this.enemiesInFront(unit, range);
+        target = targets[0];
       }
-      const canHitBase = !target && this.baseDistance(unit) <= this.attackRange(unit, unit.range);
+      const canHitBase = !target && this.baseDistance(unit) <= range;
       if (target || canHitBase) {
-        if (unit.cooldown <= 0) unit.windup = 0.28;
-        continue;
+        if (unit.cooldown <= 0 && unit.windup <= 0) unit.windup = 0.28;
+        if (target?.kind !== "treasure" || this.heldBehindTreasure(unit, targets, range)) continue;
       }
 
-      if (unit.kind === "turret") continue;
+      if (leaped || unit.kind === "turret") continue;
       let speed = unit.speed * (unit.slowed > 0 ? unit.slowFactor : 1) * (unit.dash > 0 ? 1.5 : 1);
       if (charging) speed *= 2.5;
+      speed *= this.movementFactor(unit);
       unit.x += (unit.side === "cat" ? -1 : 1) * speed * STEP;
       unit.x = Math.max(95, Math.min(905, unit.x));
     }
@@ -1183,6 +1412,9 @@ export class BattleEngine {
     if (this.timeRewindPending) {
       this.rewindMice();
       this.timeRewindPending = false;
+    }
+    if (this.stage.twist === "pendulum_maze") {
+      for (const unit of this.units) this.tickPendulumMaze(unit);
     }
 
     const before = this.units.length;
@@ -1196,24 +1428,14 @@ export class BattleEngine {
 
     if (this.mouseBaseHp <= 0) this.result = "won";
     else if (this.catBaseHp <= 0 || this.tickCount >= 60000) this.result = "lost";
-    else if (this.timeLimit > 0 && this.time >= this.timeLimit) this.result = "timeup";
+    else if (this.timeLimitTicks > 0 && this.tickCount >= this.timeLimitTicks) this.result = "timeup";
     return true;
   }
 
   attackClockFactor(unit) {
     if (unit.side !== "cat") return 1;
-    let haste = 0;
-    for (const other of this.units) {
-      if (
-        other.side === "cat" &&
-        !other.dead &&
-        other.ability === "aura" &&
-        other.auraKind === "haste" &&
-        Math.abs(other.x - unit.x) <= (other.auraRadius ?? 0)
-      ) haste = Math.max(haste, other.abilityValue);
-    }
-    if (unit.giftSpeedUntil > this.tickCount) haste = Math.max(haste, 0.25);
-    return 1 + haste;
+    const gift = unit.giftSpeedUntil > this.tickCount ? 0.25 : 0;
+    return 1 + Math.max(this.catAura(unit, "haste"), gift);
   }
 
   tickRewind(unit) {
@@ -1258,6 +1480,7 @@ export class BattleEngine {
       unit.knockback = 0;
       unit.knockbackFrom = unit.x;
       unit.knockbackTo = unit.x;
+      unit.mazeX = unit.x;
     }
   }
 
@@ -1278,6 +1501,7 @@ export class BattleEngine {
       cats: this.catCount,
       onField: this.catsOnField(),
       bossDamage: round(this.bossDamage),
+      ...(this.stage.boss_mode ? { bossScore: this.bossScore, bossHealing: round(this.bossHealed) } : {}),
       cooldowns: this.slotCooldowns.map((cooldown, slot) => {
         const cat = this.catById.get(this.team[slot].id);
         return cooldown > 0 ? cooldown / cat.cooldown : 0;

@@ -26,13 +26,13 @@ function engineFor(team, stage = bareStage(), options = {}) {
   });
 }
 
-test("snapshot contains the current catalog and endless wave data", () => {
-  assert.equal(snapshot.catalog.cats.length, 33);
-  assert.equal(snapshot.catalog.mice.length, 56);
-  assert.equal(snapshot.catalog.stages.length, 40);
+test("snapshot contains the current catalog, endless waves and weekly boss", () => {
+  assert.equal(snapshot.catalog.cats.length, 43);
+  assert.equal(snapshot.catalog.mice.length, 57);
+  assert.equal(snapshot.catalog.stages.length, 70);
   assert.equal(snapshot.stage.id, 9101);
-  assert.equal(snapshot.stage.modifier, "heatwave");
-  assert.equal(snapshot.endlessMeta.season, "2026-11-16");
+  assert.equal(snapshot.stage.modifier, "fog");
+  assert.equal(snapshot.endlessMeta.season, "2026-11-30");
   assert.equal(snapshot.stage.time_limit, 900);
   assert.equal(snapshot.stage.waves.length, 84);
 
@@ -42,6 +42,10 @@ test("snapshot contains the current catalog and endless wave data", () => {
   assert.equal(lateRageWave.scale, 40.35);
   assert.equal(Math.round(mouse("m16").hp * lateRageWave.scale), 72630);
   assert.equal(Math.round(mouse("m16").atk * lateRageWave.scale), 4842);
+  assert.equal(snapshot.bossStage.id, 9013);
+  assert.equal(snapshot.bossStage.boss, "boss_owner");
+  assert.equal(snapshot.bossStage.boss_mode, "regen");
+  assert.equal(snapshot.bossStage.time_limit, 90);
 });
 
 test("level growth and Tian lightning use full primary and 50% secondary damage", () => {
@@ -241,18 +245,18 @@ test("Gear Artificer maintains one 300 HP turret with half its attack", () => {
   assert.equal(turrets().length, 1);
 });
 
-test("chapter-three intrinsic traits anchor, warm and armorbite work", () => {
+test("chapter-three traits apply when the wave declares them", () => {
   const engine = engineFor([{ id: "c1", level: 1 }], bareStage(snapshot.stage));
-  engine.spawnMouse(mouse("m29"), 500, 1);
-  const anchor = engine.units[0];
+  const ordinary = engine.spawnMouse(mouse("m29"), 500);
+  assert.equal(ordinary.anchor, false);
+  const anchor = engine.spawnMouse(mouse("m29"), 500, 1, ["anchor"]);
   assert.equal(anchor.anchor, true);
   assert.equal(engine.shove(anchor, 90, 18), false);
   engine.control(anchor, 2, true);
   assert.equal(anchor.frozen, 2);
 
-  engine.spawnMouse(mouse("m30"), 350, 1);
-  engine.spawnMouse(mouse("m18"), 400, 1);
-  const warmed = engine.units[2];
+  engine.spawnMouse(mouse("m30"), 350, 1, ["warm"]);
+  const warmed = engine.spawnMouse(mouse("m18"), 400, 1);
   engine.control(warmed, 3, true);
   assert.equal(warmed.frozen, 1.5);
   engine.tickWarmAura(4);
@@ -261,10 +265,11 @@ test("chapter-three intrinsic traits anchor, warm and armorbite work", () => {
   engine.money = 1_000_000;
   engine.deploy(0);
   const cat = engine.units.find((unit) => unit.side === "cat");
-  engine.spawnMouse(mouse("m32"), cat.x - 55, 1);
-  const armored = engine.units.at(-1);
+  const armored = engine.spawnMouse(mouse("m32"), cat.x - 55, 1, ["armorbite"]);
   engine.hit(armored);
-  assert.equal(cat.hp, cat.maxHp - 61);
+  assert.equal(cat.hp, cat.maxHp - armored.atk);
+  engine.damage(armored, 100_000);
+  assert.equal(cat.frozen, 1.5);
 });
 
 test("Pharaoh summons mummies and restores 30% once below half health", () => {
@@ -306,9 +311,9 @@ test("chapter-four motion, weather and twist units follow the live rules", () =>
   const mirage = engineFor([{ id: "c1", level: 1 }], {
     ...bareStage(snapshot.stage),
     twist: "mirage",
+    waves: [{ at: 0, count: 2, gap: 0, mouse: "m1" }],
   });
-  mirage.spawnMouse(mouse("m1"), 200, 1);
-  mirage.spawnMouse(mouse("m1"), 210, 1);
+  mirage.step();
   assert.equal(mirage.units[0].hp, 100);
   assert.equal(mirage.units[1].hp, 1);
   assert.equal(mirage.units[1].phantom, true);
@@ -605,6 +610,167 @@ test("world-boss runs report direct boss damage and aggregate its distribution",
   const stats = aggregate(runs);
   assert.equal(stats.bossDamage.min, Math.min(...runs.map((result) => result.bossDamage)));
   assert.equal(stats.bossDamage.max, Math.max(...runs.map((result) => result.bossDamage)));
+  assert.equal(stats.bossScore, undefined);
+});
+
+test("weekly boss bells, regen and dodge-proof ultimate follow its spawn clock", () => {
+  const stage = { ...snapshot.bossStage, waves: [snapshot.bossStage.waves[0]] };
+  const engine = engineFor([{ id: "c2", level: 1 }], stage);
+  while (engine.tickCount < 50) engine.step();
+  const boss = engine.units[0];
+  assert.equal(engine.bossStartTick, 50);
+  engine.damage(boss, 10_000);
+
+  while (engine.tickCount < 649) engine.step();
+  assert.equal(engine.units.length, 1);
+  engine.step();
+  assert.equal(engine.units.filter((unit) => unit.id === "m7").length, 4);
+  while (engine.tickCount < 800) engine.step();
+  assert.equal(engine.bossHealed, 300);
+  assert.equal(engine.bossDamage, 10_000);
+  assert.equal(engine.bossScore, 11_640);
+  assert.equal(boss.hp, boss.maxHp - 9700);
+
+  while (engine.tickCount < 1049) engine.step();
+  engine.deploy(0);
+  const near = engine.units.at(-1);
+  near.x = boss.x + 260;
+  near.dodge = 1;
+  engine.slotCooldowns[0] = 0;
+  engine.deploy(0);
+  const far = engine.units.at(-1);
+  engine.step();
+  assert.equal(near.hp, near.maxHp - 330);
+  assert.equal(near.knockbackTo - near.knockbackFrom, 80);
+  assert.equal(far.hp, far.maxHp);
+});
+
+test("weekly boss modes change only their configured spawn, movement, eligibility and score rules", () => {
+  const stage = { ...snapshot.bossStage, waves: [snapshot.bossStage.waves[0]] };
+  const cat = { id: "c7", level: 1 };
+  for (const mode of ["frenzy", "bellstorm", "frost", "guards"]) {
+    const engine = engineFor([cat], { ...stage, boss_mode: mode });
+    while (engine.tickCount < 50) engine.step();
+    const boss = engine.units[0];
+    assert.equal(boss.atk, mode === "frenzy" ? 165 : 110);
+    assert.equal(boss.speed, mode === "frenzy" ? 24 : 16);
+    if (mode === "bellstorm") {
+      while (engine.tickCount < 650) engine.step();
+      assert.equal(engine.units.filter((unit) => unit.id === "m7").length, 8);
+    } else if (mode === "frost") {
+      engine.money = 220;
+      assert.equal(engine.deploy(0), true);
+      assert.equal(engine.slotCooldowns[0], 8 * 0.7);
+      const unit = engine.units.at(-1), before = unit.x;
+      engine.step();
+      assert.ok(Math.abs(before - unit.x - unit.speed * 0.8 * 0.02) < 1e-9);
+    } else if (mode === "guards") {
+      assert.equal(engine.units.filter((unit) => unit.id === "m9").length, 2);
+      const [, first, second] = engine.units;
+      const spare = engine.spawnMouse(mouse("m9"), 200);
+      engine.damage(boss, 1000);
+      engine.damage(spare, spare.hp);
+      assert.equal(engine.bossScore, 1000);
+      engine.damage(first, first.hp);
+      assert.equal(engine.bossScore, 1200);
+      engine.damage(second, second.hp);
+      assert.equal(engine.bossScore, 1400);
+    }
+  }
+  assert.throws(() => engineFor([{ id: "a5", level: 1 }], { ...stage, boss_mode: "commoner" }), /only allows C and B/);
+  assert.doesNotThrow(() => engineFor([cat], { ...stage, boss_mode: "commoner" }));
+});
+
+test("the captured weekly boss can be selected separately and finishes after exactly 4500 steps", () => {
+  const ticks = [];
+  const engine = engineFor([{ id: "c7", level: 25 }], snapshot.bossStage, {
+    items: ["base_lv:10", "strong_base"],
+    onEvent: type => { if (type === "boss-heal") ticks.push(engine.tickCount); },
+  });
+  while (engine.result === "playing") engine.step();
+  assert.deepEqual(ticks, [800, 1550, 2300, 3050, 3800]);
+  assert.equal(engine.tickCount, 4500);
+  assert.equal(engine.result, "timeup");
+  const run = simulate({
+    snapshot, stageId: 9013, seed: 1234,
+    team: [{ id: "c7", level: 25 }, { id: "a5", level: 15 }, { id: "b4", level: 8 }],
+    policy: { walletTarget: 2, priority: ["a5", "b4", "c7"], targetCounts: { a5: 3, b4: 1, c7: 8 },
+      deploySequence: ["a5", "a5", "c7"], actionGap: 0.25, observationDelay: 0.1, autoCannon: true },
+  });
+  assert.equal(run.duration, 90);
+  assert.equal(run.stage.bossMode, "regen");
+  assert.ok(run.bossHealing > 0);
+  assert.equal(aggregate([run]).bossScore.mean, run.bossScore);
+});
+
+test("anti-air doubles damage on a flying species even while grounded", () => {
+  const engine = engineFor([{ id: "b11", level: 1 }, { id: "c7", level: 1 }]);
+  engine.money = 1500;
+  engine.deploy(0);
+  engine.deploy(1);
+  const [kite, melee] = engine.units;
+  const flyer = engine.spawnMouse(mouse("m42"), melee.x - 20, 1, ["flying"]);
+  assert.equal(engine.canTarget(melee, flyer), false);
+  engine.hit(kite);
+  assert.equal(flyer.grounded, 2);
+  assert.equal(engine.canTarget(melee, flyer), true);
+  engine.hit(kite);
+  assert.equal(flyer.hp, flyer.maxHp - 4 * kite.atk);
+});
+
+test("balloon war makes a bomber retreat and drop a mouse on death", () => {
+  const engine = engineFor([{ id: "c2", level: 1 }], { ...bareStage(), twist: "balloon_war" });
+  engine.deploy(0);
+  const cat = engine.units[0];
+  cat.dodge = 1;
+  const bomber = engine.spawnMouse(mouse("m44"), cat.x - 10, 1, ["flying", "bomber"]);
+  bomber.cooldown = 0;
+  engine.step();
+  assert.equal(cat.hp, cat.maxHp - bomber.atk);
+  assert.equal(bomber.bombRetreat, 2);
+  const bombX = bomber.x;
+  engine.step();
+  assert.ok(bomber.x < bombX);
+  engine.damage(bomber, bomber.hp);
+  assert.equal(engine.units.at(-1).id, "m1");
+  assert.equal(engine.units.at(-1).x, bomber.x);
+});
+
+test("chapter seven stops ordinary units, lets Timewarp move and adds rage to A mice", () => {
+  const stage = { ...bareStage(), chapter: 7, twist: "slow_motion",
+    events: [{ kind: "timestop", at: 0, last: 1 }, { kind: "mud", from: 850, to: 905, value: 0.3 }] };
+  const engine = engineFor([{ id: "c2", level: 1 }, { id: "s2", level: 1 }], stage);
+  engine.money = 1700;
+  engine.deploy(0);
+  engine.deploy(1);
+  const [cat, timewarp] = engine.units;
+  const mouseA = engine.spawnMouse(mouse("m46"), 105);
+  engine.step();
+  assert.equal(cat.x, 895);
+  assert.equal(mouseA.x, 105);
+  assert.equal(mouseA.rage, true);
+  assert.ok(Math.abs(timewarp.x - (895 - timewarp.speed * 0.5 * 0.7 * 0.02)) < 1e-9);
+  assert.equal(engine.slotCooldowns[0], 4 - 0.02);
+});
+
+test("guard aura uses the strongest live aura and conjured kittens expire", () => {
+  const engine = engineFor([{ id: "s7", level: 1 }, { id: "s8", level: 1 }, { id: "c1", level: 1 }]);
+  engine.money = 3000;
+  engine.deploy(0); engine.deploy(1); engine.deploy(2);
+  const [guard, mage, cat] = engine.units;
+  engine.damage(cat, 100);
+  assert.equal(cat.hp, 70);
+  guard.dead = 0.7;
+  engine.damage(cat, 20);
+  assert.equal(cat.hp, 50);
+
+  for (let i = 0; i < 9; i++) engine.hit(mage);
+  const kittens = engine.units.filter((unit) => unit.kind === "kitten");
+  assert.equal(kittens.length, 2);
+  assert.equal(kittens[0].maxHp, 560);
+  assert.equal(kittens[0].atk, 46);
+  for (let i = 0; i < 500; i++) engine.step();
+  assert.ok(kittens.every((kitten) => !engine.units.includes(kitten)));
 });
 
 test("a recorded action log replays exactly", () => {

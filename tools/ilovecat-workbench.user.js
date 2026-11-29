@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         喵喵的逆袭 · 数据导出与策略执行
 // @namespace    https://github.com/ZeroJehovah/ilovecat-battle-sim
-// @version      0.9.0
+// @version      0.10.0
 // @description  按范围只读导出战斗数据与 JS，并从在线索引或本地文件选择策略操作战斗页面
 // @match        https://api.ilovecat520.me/*
 // @updateURL    https://raw.githubusercontent.com/ZeroJehovah/ilovecat-battle-sim/main/tools/ilovecat-workbench.user.js
@@ -22,7 +22,7 @@
 
   const STRATEGY_FORMAT = "ilovecat-battle-strategy";
   const EXPORT_FORMAT = "ilovecat-game-export";
-  const USERSCRIPT_VERSION = "0.9.0";
+  const USERSCRIPT_VERSION = "0.10.0";
   const STRATEGY_INDEX_URL = "https://github.com/ZeroJehovah/ilovecat-battle-sim-docs/raw/main/strategies/index.json";
   const STRATEGY_INDEX_TTL_MS = 5 * 60 * 1000;
   const ACTION_GAP_MS = 250;
@@ -1442,33 +1442,41 @@
   }
 
   // testable:buildStageEntries
-  function buildStageEntries(catalog, endless, raid, daily) {
+  function buildStageEntries(catalog, endless, raid, daily, boss, now = Date.now()) {
     const entries = [];
     const seen = new Set();
-    const add = (stage, kind, endlessMeta = null, raidMeta = null) => {
+    const add = (stage, kind, metadata = {}) => {
       if (stage?.id == null) return;
       const key = `${kind}:${stage.id}`;
       if (seen.has(key)) return;
       seen.add(key);
-      entries.push({ key, kind, stage, endlessMeta, raidMeta });
+      entries.push({ key, kind, stage, ...metadata });
     };
-    add(endless?.stage, "endless", endless
-      ? { season: endless.season, ends: endless.ends }
-      : null);
+    add(endless?.stage, "endless", {
+      endlessMeta: { season: endless?.season, ends: endless?.ends },
+    });
     for (const stage of daily?.choices ?? []) {
       add(stage, "daily");
       const entry = entries.at(-1);
       if (entry?.key === "daily:" + stage.id) entry.dailyChosen = daily.chosen === stage.daily;
     }
     const activeRaid = raid?.stage && raid.ended !== true ? raid : null;
-    add(activeRaid?.stage, "raid", null, activeRaid
-      ? {
+    if (activeRaid) {
+      add(activeRaid.stage, "raid", { raidMeta: {
         eventId: activeRaid.raid?.id ?? null,
         starts: activeRaid.raid?.start ?? null,
         ends: activeRaid.raid?.end ?? null,
         running: Boolean(activeRaid.running),
-      }
-      : null);
+      } });
+    }
+    const endsAt = Number(boss?.ends) * 1000;
+    if (boss?.stage?.boss_mode && Number.isFinite(endsAt) && endsAt > now && endsAt <= 8.64e15) {
+      add(boss.stage, "boss", { bossMeta: {
+        season: boss.monday,
+        endsAt: new Date(endsAt).toISOString(),
+        modeName: boss.mode?.name ?? boss.stage.boss_mode,
+      } });
+    }
     for (const stage of catalog?.stages ?? []) add(stage, "campaign");
     return entries;
   }
@@ -1482,7 +1490,8 @@
       ?? selectedStages.find((entry) => entry.kind === "daily")
       ?? null;
     const raid = selectedStages.find((entry) => entry.kind === "raid") ?? null;
-    const catalogStages = selectedStages.filter((entry) => entry.kind !== "endless");
+    const boss = selectedStages.find((entry) => entry.kind === "boss") ?? null;
+    const catalogStages = selectedStages.filter((entry) => entry.kind !== "endless" && entry.kind !== "boss");
     const snapshot = { schemaVersion: 1, capturedAt, source };
     if (includeCatalog) {
       snapshot.catalog = {};
@@ -1491,28 +1500,29 @@
       }
       if (catalogStages.length) snapshot.catalog.stages = catalogStages.map((entry) => entry.stage);
     }
-    const primary = endless?.stage ?? daily?.stage ?? raid?.stage ?? campaign[0]?.stage ?? null;
+    const primary = endless?.stage ?? daily?.stage ?? boss?.stage ?? raid?.stage ?? campaign[0]?.stage ?? null;
     if (primary) snapshot.stage = primary;
     if (endless?.endlessMeta) snapshot.endlessMeta = endless.endlessMeta;
     if (raid?.raidMeta) snapshot.raidMeta = raid.raidMeta;
+    if (boss) {
+      snapshot.bossStage = boss.stage;
+      snapshot.bossMeta = boss.bossMeta;
+    }
     return snapshot;
   }
   // end testable:buildSelectedSnapshot
 
   async function loadStageSources({ requireState = false } = {}) {
-    const raidRequest = apiGet("raid").then(
+    const optional = (name) => apiGet(name).then(
       (data) => ({ data, error: null }),
       (error) => ({ data: null, error }),
     );
-    const stateRequest = apiGet("state").then(
-      (data) => ({ data, error: null }),
-      (error) => ({ data: null, error }),
-    );
-    const [catalog, endless, raidResult, stateResult] = await Promise.all([
+    const [catalog, endless, raidResult, bossResult, stateResult] = await Promise.all([
       apiGet("catalog"),
       apiGet("endless"),
-      raidRequest,
-      stateRequest,
+      optional("raid"),
+      optional("boss"),
+      optional("state"),
     ]);
     if (!catalog) throw new Error("接口返回缺少 catalog。");
     if (requireState && !stateResult.data) throw new Error("接口返回缺少 state。");
@@ -1523,6 +1533,8 @@
       stateError: stateResult.error,
       raid: raidResult.data,
       raidError: raidResult.error,
+      boss: bossResult.data,
+      bossError: bossResult.error,
     };
   }
 
@@ -1532,8 +1544,8 @@
     stageOptionsPromise = (async () => {
       setExportStatus("正在读取页面可选关卡…");
       const sources = await loadStageSources();
-      const { catalog, endless, raid, raidError, state, stateError } = sources;
-      const entries = buildStageEntries(catalog, endless, raid, state?.daily);
+      const { catalog, endless, raid, raidError, boss, bossError, state, stateError } = sources;
+      const entries = buildStageEntries(catalog, endless, raid, state?.daily, boss);
       if (!entries.length) throw new Error("页面没有返回可导出的关卡。");
       stageOptions = { ...sources, entries };
       renderStageOptions(entries);
@@ -1542,11 +1554,13 @@
       const endlessCount = entries.filter((entry) => entry.kind === "endless").length;
       const dailyCount = entries.filter((entry) => entry.kind === "daily").length;
       const raidCount = entries.filter((entry) => entry.kind === "raid").length;
+      const bossCount = entries.filter((entry) => entry.kind === "boss").length;
       const failed = [
         stateError ? `每日任务读取失败：${stateError.message}` : "",
         raidError ? `限时全服头目读取失败：${raidError.message}` : "",
+        bossError ? `本周全服头目读取失败：${bossError.message}` : "",
       ].filter(Boolean).join("\n");
-      setExportStatus(`已读取 ${campaignCount} 个普通关卡、${endlessCount} 个当前无尽关卡、${dailyCount} 个每日任务关卡和 ${raidCount} 个限时全服头目。${failed ? "\n" + failed : ""}`);
+      setExportStatus(`已读取 ${campaignCount} 个普通关卡、${endlessCount} 个当前无尽关卡、${dailyCount} 个每日任务关卡、${bossCount} 个本周全服头目和 ${raidCount} 个限时全服头目。${failed ? "\n" + failed : ""}`);
       return stageOptions;
     })().finally(() => {
       stageOptionsPromise = null;
@@ -1576,7 +1590,7 @@
       kind.className = "stage-kind";
       kind.textContent = entry.kind === "endless"
         ? "当前无尽"
-        : "限时活动";
+        : entry.kind === "boss" ? "全服头目" : "限时活动";
       const detail = document.createElement("span");
       detail.textContent = entry.stage.name || "未命名关卡";
       label.title = `${kind.textContent}：${detail.textContent}`;
@@ -1692,13 +1706,14 @@
     if (!hasData) throw new Error("至少选择一项导出内容。");
     setExportStatus("正在读取所选数据和页面关卡…");
     const sources = await loadStageSources({ requireState: needsState });
-    const { catalog, state, raid, raidError, stateError } = sources;
-    const entries = buildStageEntries(catalog, sources.endless, raid, state?.daily);
+    const { catalog, state, raid, raidError, boss, bossError, stateError } = sources;
+    const entries = buildStageEntries(catalog, sources.endless, raid, state?.daily, boss);
     stageOptions = { ...sources, entries };
     renderStageOptions(entries);
     const allowedKeys = new Set(entries.map((entry) => entry.key));
     const selectedStages = entries.filter((entry) => selection.stageKeys.includes(entry.key));
     const wantsRaid = selection.stageKeys.some((key) => key.startsWith("raid:"));
+    const wantsBoss = selection.stageKeys.some((key) => key.startsWith("boss:"));
     const wantsDaily = selection.stageKeys.some((key) => key.startsWith("daily:"));
     if (wantsDaily && stateError) {
       throw new Error(`所选每日任务关卡读取失败：${stateError.message}`);
@@ -1711,6 +1726,12 @@
     }
     if (wantsRaid && !selectedStages.some((entry) => entry.kind === "raid")) {
       throw new Error("所选限时全服头目已结束或当前不可用，请重新勾选。");
+    }
+    if (wantsBoss && bossError) {
+      throw new Error(`所选全服头目读取失败：${bossError.message}`);
+    }
+    if (wantsBoss && !selectedStages.some((entry) => entry.kind === "boss")) {
+      throw new Error("所选全服头目已轮换或当前不可用，请重新勾选。");
     }
     if (selection.stageKeys.some((key) => !allowedKeys.has(key))) {
       throw new Error("所选关卡已不在当前页面数据中，请检查固定关卡 id 或重新勾选活动关卡。");

@@ -88,6 +88,7 @@ function tableForAggregate(name, aggregateResult) {
       : "Fortress damage: unavailable",
     `Fortress damage mean for full-duration runs: ${aggregateResult.fullDurationFortressDamage?.mean.toFixed(2) ?? "unavailable"}`,
     `Boss damage Mean/Min/P10/Median/P90/Max: ${aggregateResult.bossDamage.mean.toFixed(2)} / ${aggregateResult.bossDamage.min} / ${aggregateResult.bossDamage.p10.toFixed(2)} / ${aggregateResult.bossDamage.median.toFixed(2)} / ${aggregateResult.bossDamage.p90.toFixed(2)} / ${aggregateResult.bossDamage.max}`,
+    ...(aggregateResult.bossScore ? [`Boss score Mean/Min/P10/Median/P90/Max: ${aggregateResult.bossScore.mean.toFixed(2)} / ${aggregateResult.bossScore.min} / ${aggregateResult.bossScore.p10} / ${aggregateResult.bossScore.median} / ${aggregateResult.bossScore.p90} / ${aggregateResult.bossScore.max}`] : []),
     `Results: ${Object.entries(aggregateResult.results).map(([key, value]) => `${key}=${value}`).join(", ")}`,
     `Rounds: ${Object.entries(aggregateResult.rounds).map(([key, value]) => `R${key}=${value}`).join(", ")}`,
   ].join("\n");
@@ -110,6 +111,7 @@ function markdownForAggregate(name, result) {
     damageRow("Fortress", result.fortressDamage),
     damageRow("Fortress (full duration only)", result.fullDurationFortressDamage),
     damageRow("Boss", result.bossDamage),
+    ...(result.bossScore ? [damageRow("Boss score", result.bossScore)] : []),
     "",
     `Results: ${Object.entries(result.results).map(([key, value]) => `${key}=${value}`).join(", ")}. Rounds: ${Object.entries(result.rounds).map(([key, value]) => `R${key}=${value}`).join(", ")}.`,
   ].join("\n");
@@ -185,6 +187,7 @@ async function commandRun(snapshot, scenario, options) {
       `| ${payload.seed} | ${payload.result} | ${payload.duration.toFixed(2)}s | ${payload.round} | ${payload.towerHp}/${payload.towerMaxHp} | ${payload.fortressDamage} | ${payload.bossDamage} | ${payload.fieldCount} | ${payload.stats.deployed} | ${payload.stats.beaten} | ${payload.walletLevel} |`,
       "",
       `Full duration: ${payload.result === "timeup" ? "1/1 (100.00%)" : "0/1 (0.00%)"}.`,
+      ...(payload.bossScore != null ? [`Boss score: ${payload.bossScore}; boss healing: ${payload.bossHealing}.`] : []),
     ].join("\n");
   }
   return tableForAggregate(payload.name, aggregate([payload]));

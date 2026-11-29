@@ -28,6 +28,7 @@ function normalizeTeam(catalog, team) {
 export function selectStage(snapshot, stageId = null) {
   const id = stageId == null ? snapshot.stage?.id : Number(stageId);
   if (snapshot.stage && Number(snapshot.stage.id) === id) return snapshot.stage;
+  if (snapshot.bossStage && Number(snapshot.bossStage.id) === id) return snapshot.bossStage;
   const found = snapshot.catalog?.stages?.find((stage) => Number(stage.id) === id);
   if (!found) throw new Error(`stage ${id} is not present in the snapshot`);
   return found;
@@ -348,7 +349,7 @@ export function simulate({
     engine.step();
   }
 
-  const duration = Math.min(engine.time, hardStop);
+  const duration = Math.min(engine.tickCount * STEP, hardStop);
   const enemyBaseHp = Math.max(0, Math.round(engine.mouseBaseHp));
   return {
     seed: Number(seed),
@@ -356,6 +357,7 @@ export function simulate({
       id: selectedStage.id,
       name: selectedStage.name,
       modifier: selectedStage.modifier,
+      ...(selectedStage.boss_mode ? { bossMode: selectedStage.boss_mode } : {}),
       timeLimit: selectedStage.time_limit,
     },
     result: engine.result === "playing" ? "limit" : engine.result,
@@ -368,6 +370,7 @@ export function simulate({
     enemyBaseMaxHp: engine.mouseBaseMax,
     fortressDamage: Math.max(0, engine.mouseBaseMax - enemyBaseHp),
     bossDamage: Math.round(engine.bossDamage),
+    ...(selectedStage.boss_mode ? { bossScore: engine.bossScore, bossHealing: Math.round(engine.bossHealed) } : {}),
     money: Math.floor(engine.money),
     walletLevel: engine.walletLevel,
     field: engine.catsOnField(),
@@ -417,8 +420,10 @@ export function aggregate(runs) {
     results[run.result] = (results[run.result] ?? 0) + 1;
     rounds[run.round] = (rounds[run.round] ?? 0) + 1;
   }
-  const bossDamages = runs.map((run) => run.bossDamage ?? 0).sort((a, b) => a - b);
-  const bossMean = bossDamages.reduce((sum, value) => sum + value, 0) / bossDamages.length;
+  const scoredBossRuns = runs.filter((run) => run.bossScore !== undefined);
+  if (scoredBossRuns.length && scoredBossRuns.length !== runs.length) {
+    throw new Error("cannot aggregate mixed known and unknown boss scores");
+  }
   const knownFortressDamage = runs.filter((run) => run.fortressDamage !== undefined);
   if (knownFortressDamage.length && knownFortressDamage.length !== runs.length) {
     throw new Error("cannot aggregate mixed known and unknown fortress damage");
@@ -435,14 +440,8 @@ export function aggregate(runs) {
     median: percentile(durations, 0.5),
     p90: percentile(durations, 0.9),
     max: durations[durations.length - 1],
-    bossDamage: {
-      mean: bossMean,
-      min: bossDamages[0],
-      p10: percentile(bossDamages, 0.1),
-      median: percentile(bossDamages, 0.5),
-      p90: percentile(bossDamages, 0.9),
-      max: bossDamages[bossDamages.length - 1],
-    },
+    bossDamage: damageDistribution(runs.map((run) => run.bossDamage ?? 0)),
+    ...(scoredBossRuns.length ? { bossScore: damageDistribution(runs.map((run) => run.bossScore)) } : {}),
     ...(knownFortressDamage.length ? {
       fortressDamage: damageDistribution(runs.map((run) => run.fortressDamage)),
       fullDurationFortressDamage: fullDurationRuns.length ? {

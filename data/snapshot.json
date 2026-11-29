@@ -1,10 +1,53 @@
 {
-  "captureCoverage": {
-    "catalog": "2026-11-16T12:19:27.633Z",
-    "currentEndless": "2026-11-16T12:19:27.633Z",
-    "fixedCampaignStages": "2026-11-13T06:03:07.046Z"
+  "bossMeta": {
+    "endsAt": "2026-12-07T00:00:00+08:00",
+    "modeName": "回春",
+    "season": "2026-11-30"
   },
-  "capturedAt": "2026-11-16T12:19:27.633Z",
+  "bossStage": {
+    "base_hp": 99999999,
+    "boss": "boss_owner",
+    "boss_mode": "regen",
+    "description": "所有玩家一起挑戰站長喵！每場 90 秒，造成的傷害都會扣在同一條血條上。牠會揮爪、搖鈴叫老鼠，每 20 秒放大招。",
+    "id": 9013,
+    "look": 10,
+    "min_seconds": 0,
+    "name": "全服頭目・站長喵",
+    "reward": 0,
+    "scale": 1,
+    "shield_seconds": 0,
+    "time_limit": 90,
+    "tip": "站長喵推不動也打不倒，目標是 90 秒內打出最多傷害：多派攻擊高的貓，大招前別全擠在牠面前。",
+    "waves": [
+      {
+        "at": 1,
+        "count": 1,
+        "gap": 0,
+        "mouse": "boss_owner"
+      },
+      {
+        "at": 20,
+        "count": 1,
+        "every": 25,
+        "gap": 0,
+        "mouse": "m4",
+        "repeat": 2
+      },
+      {
+        "at": 40,
+        "count": 1,
+        "gap": 0,
+        "mouse": "m11"
+      }
+    ]
+  },
+  "captureCoverage": {
+    "catalog": "2026-11-29T17:39:12.037Z",
+    "currentEndless": "2026-11-29T17:39:12.037Z",
+    "fixedCampaignStages": "2026-11-29T17:39:12.037Z",
+    "weeklyBoss": "2026-11-29T17:39:12.037Z"
+  },
+  "capturedAt": "2026-11-29T17:39:12.037Z",
   "catalog": {
     "cats": [
       {
@@ -436,6 +479,32 @@
         "tier": "C"
       },
       {
+        "ability": "ranged",
+        "ability_text": "擲出紙飛機，從射程 200 攻擊單隻老鼠，打得到飛行鼠。",
+        "ability_value": 0,
+        "atk": 20,
+        "cooldown": 5.5,
+        "cost": 150,
+        "hp": 220,
+        "id": "c12",
+        "interval": 1.8,
+        "knockbacks": 2,
+        "look": {
+          "accent": "#fff7ed",
+          "accessory": "goggles",
+          "fur": "#f0b46a",
+          "pattern": "plain",
+          "size": 0.9
+        },
+        "name": "紙飛機喵",
+        "origin": "第六章在天空之城的吊橋入口加入，把城裡的風向折進紙飛機，替軍團試探空中敵人。",
+        "range": 200,
+        "release": "2026-11-23",
+        "speed": 38,
+        "story": "淺橘色、沒有花紋的短毛小貓戴著飛行護目鏡，手上拿著一架白色紙飛機。牠每天在雲海邊練習，想把飛鼠的護目鏡也碰下來。",
+        "tier": "C"
+      },
+      {
         "ability": "slow",
         "ability_text": "遠距離詛咒，讓老鼠變慢 45%，剋制跑很快的幽靈鼠。",
         "ability_value": 0.45,
@@ -698,6 +767,58 @@
         "tier": "B"
       },
       {
+        "ability": "cleanse",
+        "ability_text": "每 6 秒以珍珠潮光淨化半徑 150 內的貓咪，解除冰凍與緩速，自己被冰凍時也能發動。",
+        "ability_value": 6,
+        "atk": 25,
+        "cooldown": 12,
+        "cost": 300,
+        "hp": 875,
+        "id": "b10",
+        "interval": 1.8,
+        "knockbacks": 2,
+        "look": {
+          "accent": "#efb7c6",
+          "accessory": "armor",
+          "fur": "#f7f1e7",
+          "pattern": "plain",
+          "size": 1.05
+        },
+        "name": "珍珠蚌喵",
+        "origin": "第五章來自珊瑚礁下的珍珠苗圃，帶著能洗去深海寒意的潮聲加入軍團。",
+        "range": 100,
+        "release": "2026-11-18",
+        "speed": 32,
+        "story": "珍珠白的小貓有淡粉耳尖與肚皮，披著貝殼粉的蚌殼護甲，胸前嵌一顆海藍珍珠。牠每次打開蚌殼，溫柔潮光就會替同伴融開水母留下的冰。",
+        "tier": "B"
+      },
+      {
+        "ability": "antiair",
+        "ability_text": "風箏線反空射擊：射程 220，對帶飛行特性的老鼠造成 2 倍傷害，命中後讓牠降落 2 秒；降落中仍受加倍傷害。",
+        "ability_value": 2,
+        "atk": 46,
+        "cooldown": 10,
+        "cost": 340,
+        "hp": 320,
+        "id": "b11",
+        "interval": 1.8,
+        "knockbacks": 2,
+        "look": {
+          "accent": "#dc2626",
+          "accessory": "scarf",
+          "fur": "#f7f2e8",
+          "pattern": "calico",
+          "size": 1
+        },
+        "name": "風箏喵",
+        "origin": "第六章來自天空市集的風箏攤，沿著風暴之羽捲起的氣流追上軍團。",
+        "range": 220,
+        "release": "2026-11-25",
+        "speed": 36,
+        "story": "奶白底的三花貓脖子圍著長長的紅圍巾，手上握著風箏線，背後飛著一只菱形風箏。牠最拿手的不是放得高，而是把投彈氣球鼠輕輕拉回地面。",
+        "tier": "B"
+      },
+      {
         "ability": "lightning",
         "ability_text": "雷鼓一響，落雷劈中場上所有老鼠（威力比天神喵喵小）。",
         "ability_value": 0.25,
@@ -749,6 +870,60 @@
         "release": "2026-11-13",
         "speed": 38,
         "story": "奶油色的旅人披著赭紅圍巾，深棕條紋像沙丘上的腳印，背包邊掛著黃銅小燈。牠說燈裡裝的是夕陽，老鼠被燙到後相信了。",
+        "tier": "A"
+      },
+      {
+        "ability": "reveal",
+        "ability_text": "照明光環半徑 220：範圍內的貓可鎖定墨汁鼠、打得到飛行鼠，不受沙暴與月蝕的射程限制。",
+        "ability_value": 220,
+        "atk": 70,
+        "cooldown": 22,
+        "copies": 8,
+        "cost": 800,
+        "hp": 1400,
+        "id": "a10",
+        "interval": 2.4,
+        "knockbacks": 3,
+        "look": {
+          "accent": "#354c72",
+          "accessory": "cape",
+          "fur": "#f3f5ed",
+          "pattern": "spots",
+          "size": 1.15
+        },
+        "name": "燈塔喵",
+        "origin": "第五章從海角燈塔追著失蹤船隊來到深海王國，立誓讓每隻迷航的貓都看得見彼此。",
+        "range": 260,
+        "release": "2026-11-20",
+        "speed": 32,
+        "story": "雪白的守塔貓背上有深藍斑塊，披著海軍藍斗篷，手持一盞黃銅航海燈，燈罩像紅白相間的小燈塔。牠把港口的第一道晨光帶進深海，連墨汁也藏不住歸航的路。",
+        "tier": "A"
+      },
+      {
+        "ability": "area",
+        "ability_text": "從射程 260 投下沙包炸彈，在目標周圍半徑 60 造成範圍傷害，打得到飛行鼠。",
+        "ability_value": 0,
+        "atk": 100,
+        "cooldown": 24,
+        "copies": 8,
+        "cost": 820,
+        "hp": 1600,
+        "id": "a11",
+        "interval": 2.5,
+        "knockbacks": 3,
+        "look": {
+          "accent": "#f4d7a4",
+          "accessory": "hat",
+          "fur": "#c98a5a",
+          "pattern": "stripes",
+          "size": 1.15
+        },
+        "name": "熱氣球喵",
+        "origin": "第六章從天空之城的懸空花園起飛，為了奪回被氣球鼠霸佔的航線加入軍團。",
+        "range": 260,
+        "release": "2026-11-27",
+        "speed": 32,
+        "story": "焦糖色虎斑貓戴著舊式飛行員皮帽，背上有一顆迷你熱氣球，懷裡抱著沙包炸彈。牠靠條紋認風向，靠一袋沙包替地面的夥伴清出天空。",
         "tier": "A"
       },
       {
@@ -855,6 +1030,143 @@
         "speed": 36,
         "story": "傳說每一百年會在火山口重生一次的神喵。牠的羽毛落在哪裡，哪裡受傷的貓咪就會好起來。",
         "tier": "S"
+      },
+      {
+        "ability": "knockback",
+        "ability_text": "敲響布穀鳥鐘，以 20% 機率擊退打中的老鼠，打斷衝鋒與鐘擺。",
+        "ability_value": 0.2,
+        "atk": 18,
+        "cooldown": 5,
+        "cost": 130,
+        "hp": 380,
+        "id": "c13",
+        "interval": 1.6,
+        "knockbacks": 2,
+        "look": {
+          "accent": "#fff2d5",
+          "accessory": "clock",
+          "fur": "#bc8451",
+          "pattern": "plain",
+          "size": 0.9
+        },
+        "name": "布穀鳥鐘喵",
+        "origin": "第七章在古鐘塔銅門前加入，帶著工坊留下的布穀鳥鐘替軍團敲開時間迷宮。",
+        "range": 100,
+        "release": "2026-11-30",
+        "speed": 42,
+        "story": "暖棕色短毛小貓胸前抱著木製布穀鳥鐘，奶油色的小木鳥一到整點就探出鐘門。牠總比約定早到一步，因為老鼠聽見報時聲就往後跳。",
+        "tier": "C"
+      },
+      {
+        "ability": "aura",
+        "ability_text": "重甲減少 35% 傷害；守護光環讓半徑 180 內的貓（含自己）受到的傷害減少 20%，同類不疊加。",
+        "ability_value": 0.2,
+        "armor": 0.35,
+        "atk": 145,
+        "aura_kind": "guard",
+        "aura_radius": 180,
+        "cooldown": 36,
+        "copies": 5,
+        "cost": 1400,
+        "hp": 6000,
+        "id": "s7",
+        "interval": 2,
+        "knockbacks": 3,
+        "look": {
+          "accent": "#d9b45a",
+          "accessory": "armor",
+          "fur": "#7d7f86",
+          "pattern": "stripes",
+          "size": 1.35
+        },
+        "name": "鐵衛喵",
+        "origin": "從王城的近衛隊退役後，聽說軍團要迎戰站長喵，扛著盾牌回到前線。",
+        "range": 60,
+        "release": "2026-11-15",
+        "speed": 30,
+        "story": "灰虎斑貓穿著整副銀灰重甲，頭盔嵌著一顆藍寶石，圓盾上印著金色肉球。牠話不多，只要站在前面，後排的夥伴就敢安心出手。",
+        "tier": "S"
+      },
+      {
+        "ability": "conjure",
+        "ability_text": "每第 3 次攻擊召喚 1 隻小喵崽助戰，10 秒後消失；每隻法師同時最多 2 隻。",
+        "ability_value": 3,
+        "atk": 115,
+        "cooldown": 38,
+        "copies": 5,
+        "cost": 1450,
+        "hp": 2800,
+        "id": "s8",
+        "interval": 2.2,
+        "knockbacks": 3,
+        "look": {
+          "accent": "#2f3a7a",
+          "accessory": "hat",
+          "fur": "#c9b5e8",
+          "pattern": "plain",
+          "size": 1.25
+        },
+        "name": "喚星法師喵",
+        "origin": "在觀星塔頂數了一千個夜晚的星星，終於數到軍團需要幫手的那一顆。",
+        "range": 220,
+        "release": "2026-11-21",
+        "speed": 34,
+        "story": "淡紫長毛貓戴著綴滿星星的寬邊法師帽，手杖頂端亮著一顆小星。牠唸咒時，星光會變成一隻隻圓滾滾的小喵崽，跟著牠衝鋒。",
+        "tier": "S"
+      },
+      {
+        "ability": "heal",
+        "ability_text": "每 3 秒端出一碗熱抹茶，替半徑 150 內的貓咪回復 35 ×（自身攻擊力 ÷ 15）體力。",
+        "ability_value": 35,
+        "atk": 15,
+        "cooldown": 12,
+        "cost": 360,
+        "hp": 420,
+        "id": "b15",
+        "interval": 1.8,
+        "knockbacks": 2,
+        "look": {
+          "accent": "#7fa650",
+          "accessory": "hat",
+          "fur": "#efe6d2",
+          "pattern": "point",
+          "size": 1
+        },
+        "name": "抹茶喵",
+        "origin": "山腳茶屋的看店貓，聽說前線的夥伴整天喝不到熱茶，背著茶筅和茶罐追上軍團。",
+        "range": 140,
+        "release": "2026-11-21",
+        "speed": 34,
+        "story": "奶油色的重點色貓，耳朵和尾巴是抹茶綠，穿著抹茶綠圍裙，總是捧著冒熱氣的茶碗。牠說一口熱茶下肚，再累的貓也能多撐一會兒。",
+        "tier": "B"
+      },
+      {
+        "ability": "crit",
+        "ability_text": "厚實肚皮減少 30% 傷害；推手有 30% 機率爆擊，造成 2.5 倍傷害。",
+        "ability_value": 0.3,
+        "armor": 0.3,
+        "atk": 80,
+        "cooldown": 22,
+        "copies": 8,
+        "cost": 820,
+        "hp": 2600,
+        "id": "a16",
+        "interval": 1.8,
+        "knockbacks": 3,
+        "look": {
+          "accent": "#3a5ba0",
+          "accessory": "none",
+          "fur": "#e9d2b0",
+          "pattern": "plain",
+          "size": 1.35
+        },
+        "name": "相撲喵",
+        "origin": "港町相撲部屋的看門大將，聽說老鼠搶走了部屋的米袋，拍拍肚皮就上了前線。",
+        "range": 55,
+        "release": "2026-11-28",
+        "speed": 34,
+        "story": "圓滾滾的大隻淡沙色貓，頭頂梳著小髮髻，腰間繫著深藍色兜襠布。牠每天早上先吃三碗飯，再對著柱子推一千下。",
+        "tier": "A"
       }
     ],
     "items": [
@@ -1542,7 +1854,7 @@
       },
       {
         "ability": "none",
-        "ability_text": "時間錨：免疫擊退與擊飛，但冰凍有效。",
+        "ability_text": "扛著沉重的銅錨，裝甲減少 25% 傷害，被推擠時只會退一點點；冰凍有效。",
         "ability_value": 0,
         "armor": 0.25,
         "atk": 35,
@@ -1568,7 +1880,7 @@
       },
       {
         "ability": "none",
-        "ability_text": "暖光環：附近老鼠冰凍時間減半，每 4 秒替冰凍中的隊友解凍。",
+        "ability_text": "肚子裡的暖爐燒得正旺，血量比一般老鼠多；沒有特殊能力。",
         "ability_value": 0,
         "armor": 0,
         "atk": 28,
@@ -1620,7 +1932,7 @@
       },
       {
         "ability": "knockback",
-        "ability_text": "破甲啃咬：每次攻擊額外造成貓咪 4% 最大血量傷害（單次上限 400）。",
+        "ability_text": "厚重裝甲減少 35% 傷害，推擠對牠無效；範圍重擊，35% 機率把貓咪擊退。",
         "ability_value": 0.35,
         "armor": 0.35,
         "atk": 55,
@@ -1646,7 +1958,7 @@
       },
       {
         "ability": "area",
-        "ability_text": "齒輪要塞之主，重擊一片貓咪；破甲啃咬造成額外 4% 最大血量傷害。",
+        "ability_text": "齒輪要塞之主，重擊一片貓咪；厚重裝甲減少 25% 傷害。",
         "ability_value": 90,
         "armor": 0.25,
         "atk": 280,
@@ -1693,6 +2005,32 @@
         "range": 70,
         "speed": 16,
         "story": "萬聖節夜裡從南瓜田爬出來的巨大老鼠，頭上頂著一顆會發光的巨大南瓜。牠說要把全世界的罐罐都換成南瓜派。",
+        "tier": "S",
+        "weight": 99
+      },
+      {
+        "ability": "area",
+        "ability_text": "全服頭目：一場打不倒，所有玩家的傷害都扣在同一條血條上。揮爪打中一片貓咪，每 12 秒搖鈴召喚老鼠，每 20 秒放出大招。",
+        "ability_value": 0,
+        "armor": 0,
+        "atk": 110,
+        "dodge": 0,
+        "hp": 3000000,
+        "id": "boss_owner",
+        "interval": 2.6,
+        "knockbacks": 0,
+        "look": {
+          "accent": "#f5f5f4",
+          "accessory": "none",
+          "fur": "#ffffff",
+          "pattern": "plain",
+          "size": 2.4
+        },
+        "money": 0,
+        "name": "站長喵",
+        "range": 100,
+        "speed": 16,
+        "story": "站長家那隻異色瞳的大白貓，左眼藍、右眼綠，脖子上掛著金鈴鐺。牠說想吃罐罐就先打贏牠。",
         "tier": "S",
         "weight": 99
       },
@@ -1807,7 +2145,7 @@
         "armor": 0,
         "atk": 58,
         "dodge": 0,
-        "hp": 1500,
+        "hp": 1350,
         "id": "m40",
         "interval": 2.4,
         "knockbacks": 2,
@@ -3384,7 +3722,7 @@
         "recommend_level": 16,
         "release": "2026-10-26",
         "reward": 80,
-        "scale": 3.71,
+        "scale": 3.41,
         "shield_seconds": 0,
         "tip": "先集火鼠醫生，牠會一直替旁邊的老鼠補血；成群的吱吱鼠用範圍攻擊清掉。",
         "waves": [
@@ -3745,7 +4083,7 @@
         "recommend_level": 18,
         "release": "2026-10-26",
         "reward": 360,
-        "scale": 2.4,
+        "scale": 2.28,
         "shield_seconds": 0,
         "tip": "幽靈鼠有 45% 閃避，範圍攻擊和必中的雷擊最有效。鼠鬼王有怒氣條：一直冰凍、推牠會暴怒、震暈旁邊的貓，控場留給小怪，打頭目靠爆擊和高攻擊。",
         "waves": [
@@ -4327,9 +4665,9 @@
         "recommend_level": 21,
         "release": "2026-11-04",
         "reward": 100,
-        "scale": 10.74,
+        "scale": 9.24,
         "shield_seconds": 0,
-        "tip": "錨鼠免疫擊退，用冰凍或高攻擊硬打；暖爐鼠在後面替隊友解凍，優先處理。",
+        "tip": "錨鼠穿著裝甲又很重，很難推開，用冰凍定住牠或派攻擊高的貓硬打；前排要撐得住。",
         "waves": [
           {
             "at": 4,
@@ -4484,16 +4822,16 @@
       {
         "base_hp": 7600,
         "chapter": 3,
-        "description": "機械鼠裝甲在車間裡巡邏，破甲啃咬讓貓咪的血量快速流失。",
+        "description": "機械鼠裝甲在車間裡巡邏，沉重的鐵拳把貓咪一隻隻打退。",
         "id": 23,
         "min_seconds": 45,
         "name": "裝甲車間",
         "recommend_level": 22,
         "release": "2026-11-04",
         "reward": 275,
-        "scale": 2.88,
+        "scale": 2.74,
         "shield_seconds": 0,
-        "tip": "機械鼠裝甲的攻擊附帶破甲百分比傷害，帶布偶護士或快速擊殺。",
+        "tip": "機械鼠裝甲又厚又重、推不動，重擊還會把貓咪擊退；帶布偶護士補血，用攻擊高的貓集中打。",
         "waves": [
           {
             "at": 4,
@@ -4575,7 +4913,7 @@
         "reward": 375,
         "scale": 1.69,
         "shield_seconds": 0,
-        "tip": "狹窄地形推擊無效，用冰凍和高傷害硬拼，遠程貓在後方輸出。",
+        "tip": "錨鼠很重、很難推開，用冰凍和高傷害硬拼，遠程貓在後方輸出。",
         "waves": [
           {
             "at": 5,
@@ -4648,7 +4986,7 @@
       {
         "base_hp": 8000,
         "chapter": 3,
-        "description": "暖爐鼠聚集在一起，讓附近的老鼠幾乎凍不住。",
+        "description": "暖爐鼠聚集在一起，整個房間熱得冒煙。",
         "id": 25,
         "min_seconds": 45,
         "name": "熱能室",
@@ -4657,7 +4995,7 @@
         "reward": 450,
         "scale": 1.76,
         "shield_seconds": 0,
-        "tip": "暖爐鼠的光環會互相疊加，把牠拉開或逐個擊破，別讓冰凍失效。",
+        "tip": "吱吱鼠群和暖爐鼠數量很多，帶範圍攻擊的貓清場；鑽頭鼠會穿透前排，後排記得補血。",
         "waves": [
           {
             "at": 5,
@@ -4737,9 +5075,9 @@
         "recommend_level": 24,
         "release": "2026-11-04",
         "reward": 550,
-        "scale": 3.94,
+        "scale": 3.74,
         "shield_seconds": 0,
-        "tip": "混編敵人需要同時應對破甲和免疫擊退，保持陣型穩定輸出。",
+        "tip": "錨鼠和機械鼠裝甲都很耐打又難推開，別指望把牠們推回去，保持陣型、用攻擊高的貓穩定輸出。",
         "waves": [
           {
             "at": 5,
@@ -4911,7 +5249,7 @@
         "reward": 725,
         "scale": 2.48,
         "shield_seconds": 0,
-        "tip": "三種新特性同時上場，先殺暖爐鼠，再處理鑽頭和裝甲。",
+        "tip": "錨鼠、暖爐鼠、鑽頭鼠和機械鼠裝甲一起上場，先用範圍攻擊清掉血少的，再集中打鑽頭鼠和裝甲。",
         "waves": [
           {
             "at": 5,
@@ -5001,7 +5339,7 @@
         "reward": 825,
         "scale": 1.43,
         "shield_seconds": 0,
-        "tip": "大量破甲和穿透傷害，必帶治療並快速清場，否則前排撐不住。",
+        "tip": "鑽頭鼠的穿透和機械鼠裝甲的重擊會一起壓上來，必帶治療並快速清場，否則前排撐不住。",
         "waves": [
           {
             "at": 5,
@@ -5196,15 +5534,16 @@
         "base_hp": 9000,
         "chapter": 4,
         "description": "烈日之眼讓金色沙丘停在正午，沙蟲鼠沿著半埋石柱下的隆起悄悄逼近。",
+        "display_level": 21,
         "id": 31,
         "min_seconds": 45,
         "name": "沙丘入口",
         "recommend_level": 28,
         "release": "2026-11-09",
         "reward": 120,
-        "scale": 13.9387,
+        "scale": 12.27,
         "shield_seconds": 0,
-        "tip": "沙蟲鼠第一次碰到貓就會跳過前排，後排別只留脆皮；阿橘分批補位，三花妹、波斯法師清群，再用折耳忍者緩速。",
+        "tip": "沙蟲鼠第一次碰到貓就會跳過前排、落在後方，緩速和肉盾都擋不住這一跳；後排別只留脆皮，阿橘分批補位接住跳進來的沙蟲鼠，三花妹、波斯法師清掉成群的吱吱鼠。",
         "waves": [
           {
             "at": 5,
@@ -5299,7 +5638,7 @@
         "recommend_level": 28,
         "release": "2026-11-09",
         "reward": 210,
-        "scale": 15,
+        "scale": 13.95,
         "shield_seconds": 0,
         "tip": "第 40 秒鼠群進場，之後胖胖鼠三隻一批掩護騎兵；肉盾擋住衝鋒，貓爪砲擊退打斷，再用範圍傷害清群、緩速推進。",
         "waves": [
@@ -5485,7 +5824,7 @@
         "recommend_level": 29,
         "release": "2026-11-09",
         "reward": 450,
-        "scale": 6.1003,
+        "scale": 5.61,
         "shield_seconds": 0,
         "tip": "火蜥鼠的冰凍只剩三成，解凍後還會加速；折耳忍者緩速不受影響，三花妹、波斯法師清掉成批胖胖鼠後持續拆要塞，不要只靠冰凍。",
         "waves": [
@@ -5588,7 +5927,7 @@
         "recommend_level": 29,
         "release": "2026-11-09",
         "reward": 540,
-        "scale": 16.1358,
+        "scale": 12.07,
         "shield_seconds": 0,
         "tip": "商隊從貓塔往起司要塞前進，老鼠會優先攻擊牠；範圍傷害清路、肉盾分批擋衝鋒與跳躍，商隊抵達會打掉要塞三成血；熱浪讓冰凍減半，改用緩速護送。",
         "twist": "caravan",
@@ -5808,7 +6147,7 @@
         "recommend_level": 30,
         "release": "2026-11-09",
         "reward": 750,
-        "scale": 6.3855,
+        "scale": 6.07,
         "shield_seconds": 0,
         "tip": "每 60 秒沙暴把射程壓到最多 200，持續 8 秒；近戰與中距離範圍輸出清路，分批補位防跳躍，折耳忍者緩速火蜥，再集中火力拆耐打的要塞。",
         "waves": [
@@ -5914,7 +6253,7 @@
         "recommend_level": 30,
         "release": "2026-11-09",
         "reward": 870,
-        "scale": 16.0309,
+        "scale": 14.43,
         "shield_seconds": 0,
         "tip": "每 60 秒寶藏駱駝會往回逃，打倒可拿關卡內金幣 300；先用肉盾接住騎兵衝鋒，範圍傷害清掉成批胖胖鼠，再用遠程追擊；熱浪下改用緩速攔路。",
         "twist": "treasure_camel",
@@ -6226,12 +6565,3362 @@
             "trigger": 15
           }
         ]
+      },
+      {
+        "base_hp": 11000,
+        "chapter": 5,
+        "description": "潮汐之鱗沉入海底，電鰻鼠把整座王國的雷光吸進自己身上。",
+        "id": 41,
+        "min_seconds": 45,
+        "name": "深海王國入口",
+        "recommend_level": 31,
+        "release": "2026-11-16",
+        "reward": 140,
+        "scale": 0.937,
+        "shield_seconds": 0,
+        "tip": "電鰻鼠是避雷針：牠活著時，其他老鼠只吃三成雷擊傷害。先用一般攻擊打掉電鰻鼠，再讓雷鼓喵清場。第十分鐘深海大潮會湧來，要在那之前攻下要塞。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 36,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 9,
+            "traits": [
+              "lightningrod"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 1,
+            "every": 17,
+            "gap": 0,
+            "mouse": "m2",
+            "repeat": 20
+          },
+          {
+            "at": 120,
+            "count": 1,
+            "every": 80,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 4,
+            "traits": [
+              "lightningrod"
+            ]
+          },
+          {
+            "at": 300,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m34",
+            "traits": [
+              "lightningrod"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m34",
+            "traits": [
+              "lightningrod"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m2",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m34",
+            "traits": [
+              "lightningrod"
+            ],
+            "trigger": 15
+          },
+          {
+            "at": 600,
+            "count": 2,
+            "every": 6,
+            "gap": 1,
+            "mouse": "m9",
+            "repeat": 99,
+            "scale": 6.4034
+          },
+          {
+            "at": 603,
+            "count": 1,
+            "every": 30,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 19,
+            "scale": 6.4034
+          }
+        ]
+      },
+      {
+        "base_hp": 9400,
+        "chapter": 5,
+        "description": "章魚鼠在黑色潮水中來回穿梭，遠處的貓咪找不到牠的身影。",
+        "id": 42,
+        "min_seconds": 45,
+        "name": "墨潮航道",
+        "recommend_level": 31,
+        "release": "2026-11-16",
+        "reward": 245,
+        "scale": 5,
+        "shield_seconds": 0,
+        "tip": "章魚鼠會用墨汁隱身，距離太遠的貓無法鎖定牠。派近戰和中距離貓壓近，不要只靠狙擊手。第十分鐘深海大潮會湧來，要在那之前攻下要塞。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 3,
+            "every": 13,
+            "gap": 1,
+            "mouse": "m5",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 18,
+            "gap": 0,
+            "mouse": "m35",
+            "repeat": 18,
+            "traits": [
+              "ink"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 1,
+            "every": 22,
+            "gap": 0,
+            "mouse": "m12",
+            "repeat": 16
+          },
+          {
+            "at": 150,
+            "count": 1,
+            "every": 40,
+            "gap": 0,
+            "mouse": "m35",
+            "repeat": 7,
+            "traits": [
+              "ink"
+            ]
+          },
+          {
+            "at": 320,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m35",
+            "traits": [
+              "ink"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m35",
+            "traits": [
+              "ink"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m12",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m35",
+            "traits": [
+              "ink"
+            ],
+            "trigger": 15
+          },
+          {
+            "at": 600,
+            "count": 2,
+            "every": 6,
+            "gap": 1,
+            "mouse": "m9",
+            "repeat": 99,
+            "scale": 1.2
+          },
+          {
+            "at": 603,
+            "count": 1,
+            "every": 30,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 19,
+            "scale": 1.2
+          }
+        ]
+      },
+      {
+        "base_hp": 9600,
+        "chapter": 5,
+        "description": "水母鼠成群漂來，死亡時留下會凍住貓咪的冰冷電流。",
+        "id": 43,
+        "min_seconds": 45,
+        "name": "水母墓場",
+        "recommend_level": 32,
+        "release": "2026-11-16",
+        "reward": 385,
+        "scale": 11.62,
+        "shield_seconds": 0,
+        "tip": "水母鼠死亡時會把附近的貓凍住 1.5 秒。把牠和前排分開，或用範圍攻擊一次清掉。第十分鐘深海大潮會湧來，要在那之前攻下要塞。",
+        "waves": [
+          {
+            "at": 40,
+            "count": 3,
+            "every": 13,
+            "gap": 1.2,
+            "mouse": "m6",
+            "repeat": 20
+          },
+          {
+            "at": 30,
+            "count": 1,
+            "every": 18,
+            "gap": 0,
+            "mouse": "m36",
+            "repeat": 15,
+            "traits": [
+              "deathfreeze"
+            ]
+          },
+          {
+            "at": 90,
+            "count": 1,
+            "every": 26,
+            "gap": 0,
+            "mouse": "m9",
+            "repeat": 8
+          },
+          {
+            "at": 180,
+            "count": 1,
+            "every": 45,
+            "gap": 0,
+            "mouse": "m36",
+            "repeat": 2,
+            "traits": [
+              "deathfreeze"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m36",
+            "traits": [
+              "deathfreeze"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 3,
+            "gap": 2,
+            "mouse": "m9",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m36",
+            "traits": [
+              "deathfreeze"
+            ],
+            "trigger": 15
+          },
+          {
+            "at": 600,
+            "count": 2,
+            "every": 6,
+            "gap": 1,
+            "mouse": "m9",
+            "repeat": 99,
+            "scale": 0.5164
+          },
+          {
+            "at": 603,
+            "count": 1,
+            "every": 30,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 19,
+            "scale": 0.5164
+          }
+        ]
+      },
+      {
+        "base_hp": 9800,
+        "chapter": 5,
+        "description": "三種深海特性第一次同時登場，珊瑚礁間的戰線被雷光與墨霧切開。",
+        "id": 44,
+        "min_seconds": 45,
+        "name": "珊瑚混戰",
+        "recommend_level": 32,
+        "release": "2026-11-16",
+        "reward": 525,
+        "scale": 0.971,
+        "shield_seconds": 0,
+        "tip": "避雷針、墨汁和死亡冰凍一起出現，先處理電鰻鼠，再讓近戰貓追章魚鼠。第十分鐘深海大潮會湧來，要在那之前攻下要塞。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 20,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 14,
+            "traits": [
+              "lightningrod"
+            ]
+          },
+          {
+            "at": 70,
+            "count": 1,
+            "every": 24,
+            "gap": 0,
+            "mouse": "m35",
+            "repeat": 12,
+            "traits": [
+              "ink"
+            ]
+          },
+          {
+            "at": 130,
+            "count": 1,
+            "every": 45,
+            "gap": 0,
+            "mouse": "m36",
+            "repeat": 7,
+            "traits": [
+              "deathfreeze"
+            ]
+          },
+          {
+            "at": 320,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m34",
+            "traits": [
+              "lightningrod"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m34",
+            "traits": [
+              "lightningrod"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m35",
+            "traits": [
+              "ink"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m36",
+            "traits": [
+              "deathfreeze"
+            ],
+            "trigger": 15
+          },
+          {
+            "at": 600,
+            "count": 2,
+            "every": 6,
+            "gap": 1,
+            "mouse": "m9",
+            "repeat": 99,
+            "scale": 6.1792
+          },
+          {
+            "at": 603,
+            "count": 1,
+            "every": 30,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 19,
+            "scale": 6.1792
+          }
+        ]
+      },
+      {
+        "base_hp": 10000,
+        "chapter": 5,
+        "description": "狹長通道裡水母鼠一批批漂過來，倒下的水母會替同伴爭取凍結時間。",
+        "id": 45,
+        "min_seconds": 45,
+        "name": "深海通道",
+        "recommend_level": 33,
+        "release": "2026-11-16",
+        "reward": 630,
+        "scale": 0.948,
+        "shield_seconds": 0,
+        "tip": "深海通道裡水母鼠成群，保留一點距離，別讓死亡冰凍一次鎖住整隊。第十分鐘深海大潮會湧來，要在那之前攻下要塞。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 3,
+            "every": 13,
+            "gap": 1,
+            "mouse": "m5",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 2,
+            "every": 18,
+            "gap": 4,
+            "mouse": "m36",
+            "repeat": 18,
+            "traits": [
+              "deathfreeze"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 1,
+            "every": 24,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 14,
+            "traits": [
+              "lightningrod"
+            ]
+          },
+          {
+            "at": 120,
+            "count": 1,
+            "every": 45,
+            "gap": 0,
+            "mouse": "m35",
+            "repeat": 7,
+            "traits": [
+              "ink"
+            ]
+          },
+          {
+            "at": 300,
+            "count": 3,
+            "gap": 3,
+            "mouse": "m36",
+            "traits": [
+              "deathfreeze"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m34",
+            "traits": [
+              "lightningrod"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m35",
+            "traits": [
+              "ink"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m36",
+            "traits": [
+              "deathfreeze"
+            ],
+            "trigger": 15
+          },
+          {
+            "at": 600,
+            "count": 2,
+            "every": 6,
+            "gap": 1,
+            "mouse": "m9",
+            "repeat": 99,
+            "scale": 6.3291
+          },
+          {
+            "at": 603,
+            "count": 1,
+            "every": 30,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 19,
+            "scale": 6.3291
+          }
+        ]
+      },
+      {
+        "base_hp": 10200,
+        "chapter": 5,
+        "description": "雷光在洞窟頂端閃爍，墨汁把遠近的戰線切成兩段。",
+        "id": 46,
+        "min_seconds": 45,
+        "name": "潮汐洞窟",
+        "recommend_level": 33,
+        "release": "2026-11-16",
+        "reward": 770,
+        "scale": 0.637,
+        "shield_seconds": 0,
+        "tip": "潮汐洞窟混入雷擊與墨汁，近戰負責章魚鼠，遠程集中打避雷針。第十分鐘深海大潮會湧來，要在那之前攻下要塞。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 3,
+            "every": 13,
+            "gap": 1,
+            "mouse": "m2",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 18,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 18,
+            "traits": [
+              "lightningrod"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 1,
+            "every": 24,
+            "gap": 0,
+            "mouse": "m35",
+            "repeat": 14,
+            "traits": [
+              "ink"
+            ]
+          },
+          {
+            "at": 120,
+            "count": 1,
+            "every": 45,
+            "gap": 0,
+            "mouse": "m24",
+            "repeat": 7
+          },
+          {
+            "at": 320,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m34",
+            "traits": [
+              "lightningrod"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m34",
+            "traits": [
+              "lightningrod"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m35",
+            "traits": [
+              "ink"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m36",
+            "traits": [
+              "deathfreeze"
+            ],
+            "trigger": 15
+          },
+          {
+            "at": 600,
+            "count": 2,
+            "every": 6,
+            "gap": 1,
+            "mouse": "m9",
+            "repeat": 99,
+            "scale": 9.4192
+          },
+          {
+            "at": 603,
+            "count": 1,
+            "every": 30,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 19,
+            "scale": 9.4192
+          }
+        ]
+      },
+      {
+        "base_hp": 10400,
+        "chapter": 5,
+        "description": "海底軍勢輪流掩護彼此，先拆避雷針才能讓雷鼓喵發揮真正威力。",
+        "id": 47,
+        "min_seconds": 45,
+        "name": "深海軍勢",
+        "recommend_level": 34,
+        "release": "2026-11-16",
+        "reward": 875,
+        "scale": 1.034,
+        "shield_seconds": 0,
+        "tip": "深海軍勢會輪流保護彼此，優先擊破避雷針，再用範圍傷害處理水母鼠。第十分鐘深海大潮會湧來，要在那之前攻下要塞。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 22
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 20,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 13,
+            "traits": [
+              "lightningrod"
+            ]
+          },
+          {
+            "at": 70,
+            "count": 1,
+            "every": 30,
+            "gap": 0,
+            "mouse": "m36",
+            "repeat": 7,
+            "traits": [
+              "deathfreeze"
+            ]
+          },
+          {
+            "at": 140,
+            "count": 1,
+            "every": 45,
+            "gap": 0,
+            "mouse": "m35",
+            "repeat": 3,
+            "traits": [
+              "ink"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m34",
+            "traits": [
+              "lightningrod"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m35",
+            "traits": [
+              "ink"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m36",
+            "traits": [
+              "deathfreeze"
+            ],
+            "trigger": 15
+          },
+          {
+            "at": 600,
+            "count": 2,
+            "every": 6,
+            "gap": 1,
+            "mouse": "m9",
+            "repeat": 99,
+            "scale": 5.8027
+          },
+          {
+            "at": 603,
+            "count": 1,
+            "every": 30,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 19,
+            "scale": 5.8027
+          }
+        ]
+      },
+      {
+        "base_hp": 10600,
+        "chapter": 5,
+        "description": "海妖王城的外環同時湧出三種特性老鼠，隊伍必須保持完整陣型。",
+        "id": 48,
+        "min_seconds": 45,
+        "name": "王城外環",
+        "recommend_level": 34,
+        "release": "2026-11-16",
+        "reward": 1015,
+        "scale": 0.817,
+        "shield_seconds": 0,
+        "tip": "三種新特性同時登場，隊伍要有近戰、中距離和範圍輸出，不能只靠單一路線。第十分鐘深海大潮會湧來，要在那之前攻下要塞。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 2,
+            "every": 13,
+            "gap": 2,
+            "mouse": "m5",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 20,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 16,
+            "traits": [
+              "lightningrod"
+            ]
+          },
+          {
+            "at": 70,
+            "count": 1,
+            "every": 28,
+            "gap": 0,
+            "mouse": "m35",
+            "repeat": 12,
+            "traits": [
+              "ink"
+            ]
+          },
+          {
+            "at": 120,
+            "count": 1,
+            "every": 45,
+            "gap": 0,
+            "mouse": "m36",
+            "repeat": 8,
+            "traits": [
+              "deathfreeze"
+            ]
+          },
+          {
+            "at": 180,
+            "count": 1,
+            "every": 50,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 6,
+            "traits": [
+              "lightningrod"
+            ]
+          },
+          {
+            "at": 320,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m35",
+            "traits": [
+              "ink"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m34",
+            "traits": [
+              "lightningrod"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m35",
+            "traits": [
+              "ink"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m36",
+            "traits": [
+              "deathfreeze"
+            ],
+            "trigger": 15
+          },
+          {
+            "at": 600,
+            "count": 2,
+            "every": 6,
+            "gap": 1,
+            "mouse": "m9",
+            "repeat": 99,
+            "scale": 7.3439
+          },
+          {
+            "at": 603,
+            "count": 1,
+            "every": 30,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 19,
+            "scale": 7.3439
+          }
+        ]
+      },
+      {
+        "base_hp": 16200,
+        "chapter": 5,
+        "description": "潮汐之鱗的力量在王城內海翻湧，遠程、近戰與範圍攻擊缺一不可。",
+        "id": 49,
+        "min_seconds": 45,
+        "name": "王城內海",
+        "recommend_level": 35,
+        "release": "2026-11-16",
+        "reward": 1155,
+        "scale": 1.235,
+        "shield_seconds": 0,
+        "tip": "海底王城的守軍非常密集，先殺墨汁章魚鼠，讓遠程貓重新取得安全目標。第十分鐘深海大潮會湧來，要在那之前攻下要塞。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 4,
+            "every": 13,
+            "gap": 1,
+            "mouse": "m3",
+            "repeat": 22
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 18,
+            "gap": 0,
+            "mouse": "m35",
+            "repeat": 15,
+            "traits": [
+              "ink"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 1,
+            "every": 22,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 10,
+            "traits": [
+              "lightningrod"
+            ]
+          },
+          {
+            "at": 120,
+            "count": 1,
+            "every": 45,
+            "gap": 0,
+            "mouse": "m36",
+            "repeat": 4,
+            "traits": [
+              "deathfreeze"
+            ]
+          },
+          {
+            "at": 180,
+            "count": 1,
+            "every": 50,
+            "gap": 0,
+            "mouse": "m24",
+            "repeat": 2
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m35",
+            "traits": [
+              "ink"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m34",
+            "traits": [
+              "lightningrod"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m36",
+            "traits": [
+              "deathfreeze"
+            ],
+            "trigger": 15
+          },
+          {
+            "at": 600,
+            "count": 2,
+            "every": 6,
+            "gap": 1,
+            "mouse": "m9",
+            "repeat": 99,
+            "scale": 4.8583
+          },
+          {
+            "at": 603,
+            "count": 1,
+            "every": 30,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 19,
+            "scale": 4.8583
+          }
+        ]
+      },
+      {
+        "base_hp": 11000,
+        "chapter": 5,
+        "description": "海妖鼠后在王座上守著潮汐之鱗，三種深海護衛擋在通往王宮的路上。",
+        "guard": "m37",
+        "id": 50,
+        "min_seconds": 45,
+        "name": "海妖鼠后的王座",
+        "recommend_level": 35,
+        "release": "2026-11-16",
+        "reward": 1260,
+        "scale": 0.4,
+        "shield_seconds": 0,
+        "tip": "海妖鼠后守著潮汐之鱗，身邊有避雷針、墨汁和水母護衛。先拆掉護衛，再集中火力擊敗鼠后。第十分鐘深海大潮會湧來，要在那之前攻下要塞。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 18,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 18,
+            "traits": [
+              "lightningrod"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 1,
+            "every": 22,
+            "gap": 0,
+            "mouse": "m35",
+            "repeat": 16,
+            "traits": [
+              "ink"
+            ]
+          },
+          {
+            "at": 120,
+            "count": 1,
+            "every": 45,
+            "gap": 0,
+            "mouse": "m36",
+            "repeat": 7,
+            "traits": [
+              "deathfreeze"
+            ]
+          },
+          {
+            "at": 200,
+            "count": 1,
+            "every": 50,
+            "gap": 0,
+            "mouse": "m24",
+            "repeat": 6
+          },
+          {
+            "at": 300,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m37",
+            "traits": [
+              "rage"
+            ]
+          },
+          {
+            "at": 330,
+            "count": 3,
+            "gap": 3,
+            "mouse": "m36",
+            "traits": [
+              "deathfreeze"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m37",
+            "traits": [
+              "rage"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m34",
+            "traits": [
+              "lightningrod"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m35",
+            "traits": [
+              "ink"
+            ],
+            "trigger": 15
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m36",
+            "traits": [
+              "deathfreeze"
+            ],
+            "trigger": 15
+          },
+          {
+            "at": 600,
+            "count": 2,
+            "every": 6,
+            "gap": 1,
+            "mouse": "m9",
+            "repeat": 99,
+            "scale": 15
+          },
+          {
+            "at": 603,
+            "count": 1,
+            "every": 30,
+            "gap": 0,
+            "mouse": "m34",
+            "repeat": 19,
+            "scale": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 12000,
+        "chapter": 6,
+        "description": "風暴之羽讓岩島浮上雲海，飛鼠掠過接著吊橋的石板路，遠方高塔在雲裡若隱若現。",
+        "events": [
+          {
+            "at": 20,
+            "every": 40,
+            "kind": "wind",
+            "last": 1,
+            "value": 60
+          }
+        ],
+        "id": 51,
+        "min_seconds": 45,
+        "name": "雲端入口",
+        "recommend_level": 35,
+        "release": "2026-11-23",
+        "reward": 160,
+        "scale": 11.4,
+        "shield_seconds": 0,
+        "tip": "飛鼠在空中，射程短於 100 的非範圍近戰打不到；帶遠程、範圍攻擊或照明。第 20 秒起每 40 秒強風把雙方往左推 60，風後補前排，別讓後排落單。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 32,
+            "gap": 0,
+            "mouse": "m42",
+            "repeat": 10,
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 1,
+            "every": 17,
+            "gap": 0,
+            "mouse": "m2",
+            "repeat": 20
+          },
+          {
+            "at": 120,
+            "count": 1,
+            "every": 75,
+            "gap": 0,
+            "mouse": "m42",
+            "repeat": 4,
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 300,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m2",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ],
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 48800,
+        "chapter": 6,
+        "description": "大風車推著布旗獵獵作響，氣球鼠抱著炸彈，沿崖邊木棧道上方逆風飛來。",
+        "events": [
+          {
+            "at": 20,
+            "every": 40,
+            "kind": "wind",
+            "last": 1,
+            "value": 60
+          }
+        ],
+        "id": 52,
+        "min_seconds": 45,
+        "name": "風車高地",
+        "recommend_level": 35,
+        "release": "2026-11-23",
+        "reward": 280,
+        "scale": 7.8,
+        "shield_seconds": 0,
+        "tip": "氣球鼠會飛到貓咪上方投彈，先用遠程、範圍攻擊打掉，也能靠照明讓近戰出手；錯開出兵，別把貓擠在炸彈範圍裡，強風往左推後再補位。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 32,
+            "gap": 0,
+            "mouse": "m44",
+            "repeat": 10,
+            "traits": [
+              "flying",
+              "bomber"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 2,
+            "every": 20,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 16
+          },
+          {
+            "at": 120,
+            "count": 1,
+            "every": 60,
+            "gap": 0,
+            "mouse": "m42",
+            "repeat": 5,
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 300,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m44",
+            "traits": [
+              "flying",
+              "bomber"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m44",
+            "traits": [
+              "flying",
+              "bomber"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m2",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ],
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 100000,
+        "chapter": 6,
+        "description": "彩旗交錯的氣球市集突然升空，成群氣球鼠把攤位當成跑道，氣球一破就落回雲上石路。",
+        "events": [
+          {
+            "at": 20,
+            "every": 40,
+            "kind": "wind",
+            "last": 1,
+            "value": 60
+          }
+        ],
+        "id": 53,
+        "min_seconds": 45,
+        "name": "氣球大戰",
+        "recommend_level": 36,
+        "release": "2026-11-23",
+        "reward": 440,
+        "scale": 5.525,
+        "shield_seconds": 0,
+        "tip": "整關只有會飛行投彈的氣球鼠；用遠程、範圍攻擊或照明打破氣球，落地後交給近戰收尾。分批出兵避開投彈，留意每 40 秒把雙方往左推的強風。",
+        "twist": "balloon_war",
+        "waves": [
+          {
+            "at": 15,
+            "count": 2,
+            "every": 18,
+            "gap": 4,
+            "mouse": "m44",
+            "repeat": 18,
+            "traits": [
+              "flying",
+              "bomber"
+            ]
+          },
+          {
+            "at": 120,
+            "count": 1,
+            "every": 65,
+            "gap": 0,
+            "mouse": "m44",
+            "repeat": 4,
+            "traits": [
+              "flying",
+              "bomber"
+            ]
+          },
+          {
+            "at": 300,
+            "count": 3,
+            "gap": 4,
+            "mouse": "m44",
+            "traits": [
+              "flying",
+              "bomber"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m44",
+            "traits": [
+              "flying",
+              "bomber"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m44",
+            "traits": [
+              "flying",
+              "bomber"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m44",
+            "traits": [
+              "flying",
+              "bomber"
+            ],
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 60000,
+        "chapter": 6,
+        "description": "藍白雷光照亮岩壁的燒焦痕跡，雷雲鼠騎著小烏雲，守住峽谷裡唯一的石板路。",
+        "events": [
+          {
+            "at": 20,
+            "every": 40,
+            "kind": "wind",
+            "last": 1,
+            "value": 60
+          }
+        ],
+        "id": 54,
+        "min_seconds": 45,
+        "name": "雷雲峽谷",
+        "recommend_level": 36,
+        "release": "2026-11-23",
+        "reward": 600,
+        "scale": 6.675,
+        "shield_seconds": 0,
+        "tip": "雷雲鼠每 6 秒雷擊身邊半徑 120 的貓，分散出兵、讓遠程在外圍打；飛鼠用遠程、範圍攻擊或照明處理，強風會把雙方往左推，風後再補前排。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 30,
+            "count": 1,
+            "every": 36,
+            "gap": 0,
+            "mouse": "m43",
+            "repeat": 9
+          },
+          {
+            "at": 60,
+            "count": 2,
+            "every": 20,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 16
+          },
+          {
+            "at": 120,
+            "count": 1,
+            "every": 45,
+            "gap": 0,
+            "mouse": "m42",
+            "repeat": 6,
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 300,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m43"
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m43",
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m2",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ],
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 40000,
+        "chapter": 6,
+        "description": "木筏與碎岩漂在無邊雲海，飛鼠和氣球鼠追著上升氣流，卻每隔一陣子就被氣流帶回地面。",
+        "events": [
+          {
+            "at": 20,
+            "every": 40,
+            "kind": "wind",
+            "last": 1,
+            "value": 60
+          },
+          {
+            "at": 40,
+            "every": 20,
+            "kind": "lightning",
+            "last": 1,
+            "value": 150
+          }
+        ],
+        "id": 55,
+        "min_seconds": 45,
+        "name": "雲海漂流",
+        "recommend_level": 37,
+        "release": "2026-11-23",
+        "reward": 720,
+        "scale": 5.85,
+        "shield_seconds": 0,
+        "tip": "整關都是飛行鼠，帶遠程、範圍攻擊或照明；每 30 秒上升氣流讓牠們降落 5 秒。先打投彈氣球鼠、分散出兵；強風往左推，第 40 秒起落雷每 20 秒傷害雙方。",
+        "twist": "cloud_drift",
+        "waves": [
+          {
+            "at": 15,
+            "count": 3,
+            "every": 16,
+            "gap": 3,
+            "mouse": "m42",
+            "repeat": 24,
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 45,
+            "count": 1,
+            "every": 32,
+            "gap": 0,
+            "mouse": "m44",
+            "repeat": 10,
+            "traits": [
+              "flying",
+              "bomber"
+            ]
+          },
+          {
+            "at": 180,
+            "count": 2,
+            "every": 60,
+            "gap": 4,
+            "mouse": "m42",
+            "repeat": 3,
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 3,
+            "gap": 3,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m44",
+            "traits": [
+              "flying",
+              "bomber"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ],
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 13000,
+        "chapter": 6,
+        "description": "藤蔓與鮮花垂下浮島，小瀑布落進雲裡，守軍卻把落雷和炸彈藏在花園的木棧道上方。",
+        "events": [
+          {
+            "at": 20,
+            "every": 40,
+            "kind": "wind",
+            "last": 1,
+            "value": 60
+          },
+          {
+            "at": 90,
+            "every": 20,
+            "kind": "lightning",
+            "last": 1,
+            "value": 150
+          }
+        ],
+        "id": 56,
+        "min_seconds": 45,
+        "name": "空中花園",
+        "recommend_level": 37,
+        "release": "2026-11-23",
+        "reward": 880,
+        "scale": 10.6,
+        "shield_seconds": 0,
+        "tip": "遠程、範圍攻擊或照明處理飛鼠，先打掉投彈氣球鼠，別把貓擠在一起；雷雲鼠身邊 120 內每 6 秒放電，分散補位。強風往左推，第 90 秒起落雷每 20 秒傷害雙方。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 28,
+            "gap": 0,
+            "mouse": "m42",
+            "repeat": 12,
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 2,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 18
+          },
+          {
+            "at": 100,
+            "count": 1,
+            "every": 40,
+            "gap": 0,
+            "mouse": "m44",
+            "repeat": 7,
+            "traits": [
+              "flying",
+              "bomber"
+            ]
+          },
+          {
+            "at": 180,
+            "count": 1,
+            "every": 65,
+            "gap": 0,
+            "mouse": "m43",
+            "repeat": 3
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m43",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m44",
+            "traits": [
+              "flying",
+              "bomber"
+            ],
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 60000,
+        "chapter": 6,
+        "description": "山頂神殿的風鈴響個不停，狂風掀起布幔，雷雲鼠帶著空中護衛守住通往主殿的長廊。",
+        "events": [
+          {
+            "at": 20,
+            "every": 40,
+            "kind": "wind",
+            "last": 1,
+            "value": 60
+          },
+          {
+            "at": 120,
+            "every": 20,
+            "kind": "lightning",
+            "last": 1,
+            "value": 150
+          }
+        ],
+        "id": 57,
+        "min_seconds": 45,
+        "name": "風鈴神殿",
+        "recommend_level": 38,
+        "release": "2026-11-23",
+        "reward": 1000,
+        "scale": 6.1,
+        "shield_seconds": 0,
+        "tip": "雷雲鼠每 6 秒雷擊身邊 120，用遠程在外圍輸出；飛行鼠靠遠程、範圍攻擊或照明，先打掉投彈氣球鼠。強風往左推，第 120 秒起落雷每 20 秒傷害雙方，風後分批補位。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 28,
+            "gap": 0,
+            "mouse": "m43",
+            "repeat": 12
+          },
+          {
+            "at": 60,
+            "count": 3,
+            "every": 20,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 16
+          },
+          {
+            "at": 100,
+            "count": 1,
+            "every": 36,
+            "gap": 0,
+            "mouse": "m42",
+            "repeat": 8,
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 180,
+            "count": 1,
+            "every": 50,
+            "gap": 0,
+            "mouse": "m44",
+            "repeat": 4,
+            "traits": [
+              "flying",
+              "bomber"
+            ]
+          },
+          {
+            "at": 320,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m43"
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m44",
+            "traits": [
+              "flying",
+              "bomber"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m43",
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 13400,
+        "chapter": 6,
+        "description": "黑雲壓住避雷塔群，風暴之羽喚來接連落下的閃電，貓鼠都得在雷光之間尋找前進的空隙。",
+        "events": [
+          {
+            "at": 20,
+            "every": 40,
+            "kind": "wind",
+            "last": 1,
+            "value": 60
+          },
+          {
+            "at": 160,
+            "every": 8,
+            "kind": "lightning",
+            "last": 1,
+            "value": 130
+          }
+        ],
+        "id": 58,
+        "min_seconds": 45,
+        "name": "雷暴",
+        "recommend_level": 38,
+        "release": "2026-11-23",
+        "reward": 1160,
+        "scale": 10.15,
+        "shield_seconds": 0,
+        "tip": "第 160 秒起落雷每 8 秒一次，貓鼠都受傷；帶漁夫喵與美短弓手遠程輸出、珍珠蚌喵耐打防空，分批補位。強風仍每 40 秒把雙方往左推，先除投彈鼠，避開雷雲鼠的近身雷擊。",
+        "twist": "thunderstorm",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 28,
+            "gap": 0,
+            "mouse": "m42",
+            "repeat": 12,
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 2,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 18
+          },
+          {
+            "at": 100,
+            "count": 1,
+            "every": 36,
+            "gap": 0,
+            "mouse": "m43",
+            "repeat": 8
+          },
+          {
+            "at": 180,
+            "count": 1,
+            "every": 50,
+            "gap": 0,
+            "mouse": "m44",
+            "repeat": 4,
+            "traits": [
+              "flying",
+              "bomber"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m43",
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m44",
+            "traits": [
+              "flying",
+              "bomber"
+            ],
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 13800,
+        "chapter": 6,
+        "description": "城垛上的弩砲對準雲上石路，半開的城門後傳來振翅聲，天空之城的守軍排成最後一道防線。",
+        "events": [
+          {
+            "at": 20,
+            "every": 40,
+            "kind": "wind",
+            "last": 1,
+            "value": 60
+          },
+          {
+            "at": 300,
+            "every": 20,
+            "kind": "lightning",
+            "last": 1,
+            "value": 120
+          }
+        ],
+        "id": 59,
+        "min_seconds": 45,
+        "name": "天空城牆",
+        "recommend_level": 39,
+        "release": "2026-11-23",
+        "reward": 1320,
+        "scale": 11.1,
+        "shield_seconds": 0,
+        "tip": "城牆守軍混合飛行與投彈，遠程、範圍攻擊或照明先處理氣球鼠；分散出兵，別讓炸彈和雷雲鼠的近身雷擊打中整隊。強風往左推，第 300 秒起落雷每 20 秒傷害雙方。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 31
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 24,
+            "gap": 0,
+            "mouse": "m42",
+            "repeat": 14,
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 3,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 18
+          },
+          {
+            "at": 90,
+            "count": 1,
+            "every": 32,
+            "gap": 0,
+            "mouse": "m44",
+            "repeat": 9,
+            "traits": [
+              "flying",
+              "bomber"
+            ]
+          },
+          {
+            "at": 170,
+            "count": 1,
+            "every": 45,
+            "gap": 0,
+            "mouse": "m43",
+            "repeat": 5
+          },
+          {
+            "at": 320,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m44",
+            "traits": [
+              "flying",
+              "bomber"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m43",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ],
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 14000,
+        "chapter": 6,
+        "description": "最高塔的王座懸在暴風雲漩渦中央，雷鳥鼠王胸前的風暴之羽發出亮光，巨大的翅膀遮住整片雲海。",
+        "events": [
+          {
+            "at": 20,
+            "every": 40,
+            "kind": "wind",
+            "last": 1,
+            "value": 60
+          },
+          {
+            "at": 300,
+            "every": 20,
+            "kind": "lightning",
+            "last": 1,
+            "value": 120
+          }
+        ],
+        "guard": "m45",
+        "id": 60,
+        "min_seconds": 45,
+        "name": "雷鳥王座",
+        "recommend_level": 39,
+        "release": "2026-11-23",
+        "reward": 1440,
+        "scale": 8.225,
+        "shield_seconds": 0,
+        "tip": "雷鳥鼠王飛行時靠遠程、範圍攻擊或照明削血，第一次低於半血會降落 10 秒，把握落地集火。強風往左推，第 300 秒起落雷每 20 秒傷害雙方；第十分鐘強大雷雲援軍湧入，要在那之前攻下要塞。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 24,
+            "gap": 0,
+            "mouse": "m42",
+            "repeat": 14,
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 3,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 18
+          },
+          {
+            "at": 100,
+            "count": 1,
+            "every": 36,
+            "gap": 0,
+            "mouse": "m44",
+            "repeat": 8,
+            "traits": [
+              "flying",
+              "bomber"
+            ]
+          },
+          {
+            "at": 200,
+            "count": 1,
+            "every": 40,
+            "gap": 0,
+            "mouse": "m43",
+            "repeat": 5
+          },
+          {
+            "at": 300,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m45",
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 330,
+            "count": 3,
+            "gap": 3,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m45",
+            "traits": [
+              "flying"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m43",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m44",
+            "traits": [
+              "flying",
+              "bomber"
+            ],
+            "trigger": 15
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m42",
+            "traits": [
+              "flying"
+            ],
+            "trigger": 15
+          },
+          {
+            "at": 600,
+            "count": 3,
+            "every": 2,
+            "gap": 0.4,
+            "mouse": "m43",
+            "repeat": 299,
+            "scale": 7.2948
+          }
+        ]
+      },
+      {
+        "base_hp": 16000,
+        "chapter": 7,
+        "description": "永恆齒輪在巨鐘塔下的銅門上亮起，沙漏鼠背著倒流的砂光，守住通往時間迷宮的斑駁石路。",
+        "id": 61,
+        "min_seconds": 45,
+        "name": "迷宮入口",
+        "recommend_level": 39,
+        "release": "2026-11-30",
+        "reward": 180,
+        "scale": 10.9,
+        "shield_seconds": 0,
+        "tip": "沙漏鼠每 8 秒回復最近 5 秒實際受傷的一半，集中爆發在回溯前擊倒，死去的老鼠不會復活。第七章起 A 級鼠被控場會累積怒氣，把緩速與擊退留給小怪。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 30,
+            "count": 1,
+            "every": 36,
+            "gap": 0,
+            "mouse": "m46",
+            "repeat": 9,
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 2,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 18
+          },
+          {
+            "at": 300,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m2",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 50000,
+        "chapter": 7,
+        "description": "金砂沿高大沙漏間的玻璃管流動，鐘擺鼠揮著長錘走過青銅拱門，把腳步聲敲成錯亂的節拍。",
+        "id": 62,
+        "min_seconds": 45,
+        "name": "沙漏長廊",
+        "recommend_level": 39,
+        "release": "2026-11-30",
+        "reward": 315,
+        "scale": 11.8,
+        "shield_seconds": 0,
+        "tip": "鐘擺鼠每 5 秒把左右半徑 100 內的貓擊退 40，讓肉盾接擺、遠程站在外圍；沙漏鼠要在回溯前集火擊倒，別連續控場替 A 級鼠累積怒氣。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 32,
+            "gap": 0,
+            "mouse": "m47",
+            "repeat": 10
+          },
+          {
+            "at": 60,
+            "count": 2,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 18
+          },
+          {
+            "at": 120,
+            "count": 1,
+            "every": 60,
+            "gap": 0,
+            "mouse": "m46",
+            "repeat": 5,
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 300,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m47"
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m2",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m47",
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 8000,
+        "chapter": 7,
+        "description": "漂浮的砂粒凝在層層鐘面之間，淡藍時間波紋拖慢每一步，更多守軍卻從停滯的長廊湧出。",
+        "events": [
+          {
+            "at": 45,
+            "every": 45,
+            "kind": "timestop",
+            "last": 2
+          }
+        ],
+        "id": 63,
+        "min_seconds": 45,
+        "name": "慢動作",
+        "recommend_level": 40,
+        "release": "2026-11-30",
+        "reward": 495,
+        "scale": 12.65,
+        "shield_seconds": 0,
+        "tip": "全場移動速度減半、每波老鼠連援軍都加倍；帶範圍輸出清群，提早補肉盾。第 45 秒起每 45 秒雙方時停 2 秒，解凍後集中爆發沙漏鼠，避免回溯補血。",
+        "twist": "slow_motion",
+        "waves": [
+          {
+            "at": 5,
+            "count": 12,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 22
+          },
+          {
+            "at": 25,
+            "count": 2,
+            "every": 32,
+            "gap": 0,
+            "mouse": "m47",
+            "repeat": 8
+          },
+          {
+            "at": 60,
+            "count": 4,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 14
+          },
+          {
+            "at": 120,
+            "count": 2,
+            "every": 60,
+            "gap": 0,
+            "mouse": "m46",
+            "repeat": 3,
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 300,
+            "count": 4,
+            "gap": 4,
+            "mouse": "m47"
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 0,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 4,
+            "gap": 3,
+            "mouse": "m2",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 16,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 4,
+            "gap": 3,
+            "mouse": "m47",
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 60000,
+        "chapter": 7,
+        "description": "遠景階梯朝相反方向延伸，逆轉齒輪牆把守軍的影子送回原處，只有腳下石路仍通往前方。",
+        "events": [
+          {
+            "at": 45,
+            "every": 45,
+            "kind": "timestop",
+            "last": 2
+          }
+        ],
+        "id": 64,
+        "min_seconds": 45,
+        "name": "逆行階廊",
+        "recommend_level": 40,
+        "release": "2026-11-30",
+        "reward": 675,
+        "scale": 10.15,
+        "shield_seconds": 0,
+        "tip": "沙漏鼠會回溯補血，A 級鼠被控場會累積怒氣，先清雜兵再爆發收尾；鐘擺鼠半徑 100 外可用遠程輸出，留好前排撐過每 45 秒一次的 2 秒時停。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 30,
+            "count": 1,
+            "every": 34,
+            "gap": 0,
+            "mouse": "m46",
+            "repeat": 10,
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 2,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 18
+          },
+          {
+            "at": 100,
+            "count": 1,
+            "every": 36,
+            "gap": 0,
+            "mouse": "m47",
+            "repeat": 8
+          },
+          {
+            "at": 300,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m47",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 3000,
+        "chapter": 7,
+        "description": "巨型倒數鐘在緊閉的機械門上轉動，琥珀警示燈逐盞亮起，守軍正等待永恆齒輪發出狂暴號令。",
+        "events": [
+          {
+            "at": 45,
+            "every": 45,
+            "kind": "timestop",
+            "last": 2
+          }
+        ],
+        "id": 65,
+        "min_seconds": 45,
+        "name": "倒數計時",
+        "recommend_level": 41,
+        "release": "2026-11-30",
+        "reward": 810,
+        "scale": 10.15,
+        "shield_seconds": 0,
+        "tip": "要塞只有 3000 血，但第 180 秒起老鼠攻擊變三倍；提早建立肉盾與遠程接力，不要只賭倒數前拆塔。每 45 秒時停 2 秒，解凍後集火沙漏鼠，別讓回溯拖住戰線。",
+        "twist": "countdown",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 12,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 32
+          },
+          {
+            "at": 30,
+            "count": 1,
+            "every": 28,
+            "gap": 0,
+            "mouse": "m47",
+            "repeat": 12
+          },
+          {
+            "at": 45,
+            "count": 3,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 20
+          },
+          {
+            "at": 90,
+            "count": 1,
+            "every": 36,
+            "gap": 0,
+            "mouse": "m46",
+            "repeat": 8,
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 180,
+            "count": 2,
+            "every": 45,
+            "gap": 4,
+            "mouse": "m47",
+            "repeat": 4
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 3,
+            "gap": 2,
+            "mouse": "m2",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m47",
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 18000,
+        "chapter": 7,
+        "description": "漏水銅管把細砂浸成泥濘，半埋齒輪仍在轉動，沙漏鼠沿著沉陷的石路推來下一輪守軍。",
+        "events": [
+          {
+            "at": 45,
+            "every": 45,
+            "kind": "timestop",
+            "last": 2
+          },
+          {
+            "from": 400,
+            "kind": "mud",
+            "to": 700,
+            "value": 0.3
+          }
+        ],
+        "id": 66,
+        "min_seconds": 45,
+        "name": "沉沙齒輪室",
+        "recommend_level": 41,
+        "release": "2026-11-30",
+        "reward": 990,
+        "scale": 12,
+        "shield_seconds": 0,
+        "tip": "中場 400–700 的泥濘讓貓移動慢 30%，提早補前排、讓遠程隔著泥地輸出；每 45 秒時停 2 秒，恢復行動後先用爆發收掉沙漏鼠，別用連續控場餵怒氣。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 28,
+            "gap": 0,
+            "mouse": "m47",
+            "repeat": 12
+          },
+          {
+            "at": 60,
+            "count": 3,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 18
+          },
+          {
+            "at": 100,
+            "count": 1,
+            "every": 36,
+            "gap": 0,
+            "mouse": "m46",
+            "repeat": 8,
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 300,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m47"
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m47",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 60000,
+        "chapter": 7,
+        "description": "破舊工作檯上的懷錶同時倒轉，銅齒輪架間的鐘擺鼠踏著濕石路，替尚未到來的戰鬥報時。",
+        "events": [
+          {
+            "at": 45,
+            "every": 45,
+            "kind": "timestop",
+            "last": 2
+          },
+          {
+            "from": 400,
+            "kind": "mud",
+            "to": 700,
+            "value": 0.3
+          }
+        ],
+        "id": 67,
+        "min_seconds": 45,
+        "name": "鐘錶工坊",
+        "recommend_level": 42,
+        "release": "2026-11-30",
+        "reward": 1125,
+        "scale": 9.15,
+        "shield_seconds": 0,
+        "tip": "泥濘讓補位變慢，分批派肉盾接鐘擺，遠程保持在半徑 100 外；每 45 秒時停 2 秒，解凍後清小怪再集火沙漏鼠，別讓回溯與 A 級怒氣拖成消耗戰。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 28,
+            "gap": 0,
+            "mouse": "m46",
+            "repeat": 12,
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 60,
+            "count": 3,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 18
+          },
+          {
+            "at": 100,
+            "count": 2,
+            "every": 36,
+            "gap": 3,
+            "mouse": "m47",
+            "repeat": 8
+          },
+          {
+            "at": 320,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m47",
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 22000,
+        "chapter": 7,
+        "description": "三座青銅吊架立在冷暖交錯的鐘光裡，巨擺掃過平直石路，把想穿越迷宮的貓鼠一同推回。",
+        "events": [
+          {
+            "at": 45,
+            "every": 45,
+            "kind": "timestop",
+            "last": 2
+          },
+          {
+            "from": 400,
+            "kind": "mud",
+            "to": 700,
+            "value": 0.3
+          }
+        ],
+        "id": 68,
+        "min_seconds": 45,
+        "name": "鐘擺迷宮",
+        "recommend_level": 42,
+        "release": "2026-11-30",
+        "reward": 1305,
+        "scale": 12.35,
+        "shield_seconds": 0,
+        "tip": "350、500、650 的三座固定鐘擺會擊退經過的貓鼠；分批補前排，趁老鼠也被推回時讓遠程輸出。泥濘區提早補位，時停結束後用爆發收掉回溯沙漏鼠。",
+        "twist": "pendulum_maze",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 30
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 26,
+            "gap": 0,
+            "mouse": "m47",
+            "repeat": 14
+          },
+          {
+            "at": 60,
+            "count": 3,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 18
+          },
+          {
+            "at": 100,
+            "count": 1,
+            "every": 36,
+            "gap": 0,
+            "mouse": "m46",
+            "repeat": 8,
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 300,
+            "count": 3,
+            "gap": 3,
+            "mouse": "m47"
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m47",
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 24000,
+        "chapter": 7,
+        "description": "巨型環狀齒輪咬合著藍金光核，細沙瀑布落在最後一道防線上，守軍要把通往王座的時間鎖死。",
+        "events": [
+          {
+            "at": 45,
+            "every": 45,
+            "kind": "timestop",
+            "last": 2
+          },
+          {
+            "from": 400,
+            "kind": "mud",
+            "to": 700,
+            "value": 0.3
+          }
+        ],
+        "id": 69,
+        "min_seconds": 45,
+        "name": "永恆機芯",
+        "recommend_level": 43,
+        "release": "2026-11-30",
+        "reward": 1485,
+        "scale": 10,
+        "shield_seconds": 0,
+        "tip": "先用範圍傷害清掉密集雜兵，再集中火力搶在沙漏鼠回溯前收尾；遠程避開鐘擺鼠半徑 100，泥濘中提早補盾，每 45 秒時停 2 秒後不要讓後排落單。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 31
+          },
+          {
+            "at": 25,
+            "count": 2,
+            "every": 26,
+            "gap": 3,
+            "mouse": "m47",
+            "repeat": 14
+          },
+          {
+            "at": 60,
+            "count": 3,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 18
+          },
+          {
+            "at": 90,
+            "count": 1,
+            "every": 32,
+            "gap": 0,
+            "mouse": "m46",
+            "repeat": 10,
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 320,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m47",
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 4,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m47",
+            "trigger": 15
+          }
+        ]
+      },
+      {
+        "base_hp": 20000,
+        "chapter": 7,
+        "description": "永恆齒輪懸在鐘盤王座上方，時之鼠王抱緊藍金光芒，試著把闖入鐘塔深處的貓咪送回敗局之前。",
+        "events": [
+          {
+            "at": 45,
+            "every": 45,
+            "kind": "timestop",
+            "last": 2
+          },
+          {
+            "from": 400,
+            "kind": "mud",
+            "to": 700,
+            "value": 0.3
+          }
+        ],
+        "guard": "m48",
+        "id": 70,
+        "min_seconds": 45,
+        "name": "時間王座",
+        "recommend_level": 43,
+        "release": "2026-11-30",
+        "reward": 1620,
+        "scale": 8.3,
+        "shield_seconds": 0,
+        "tip": "時之鼠王在第 300 秒或要塞剩七成血時出場，只出一隻且必須擊倒；每 30 秒把存活老鼠的位置與血量回到 3 秒前，死亡不會被回溯。先清護衛再集火鼠王，泥濘與時停之間提早補位；第十分鐘強大鐘擺援軍湧入，要在那之前攻下要塞。",
+        "waves": [
+          {
+            "at": 5,
+            "count": 6,
+            "every": 13,
+            "gap": 0.8,
+            "mouse": "m7",
+            "repeat": 31
+          },
+          {
+            "at": 25,
+            "count": 1,
+            "every": 26,
+            "gap": 0,
+            "mouse": "m47",
+            "repeat": 14
+          },
+          {
+            "at": 60,
+            "count": 3,
+            "every": 18,
+            "gap": 2,
+            "mouse": "m2",
+            "repeat": 18
+          },
+          {
+            "at": 100,
+            "count": 1,
+            "every": 36,
+            "gap": 0,
+            "mouse": "m46",
+            "repeat": 8,
+            "traits": [
+              "rewind"
+            ]
+          },
+          {
+            "at": 300,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m48"
+          },
+          {
+            "at": 330,
+            "count": 3,
+            "gap": 3,
+            "mouse": "m47"
+          },
+          {
+            "at": 0,
+            "count": 1,
+            "gap": 0,
+            "mouse": "m48",
+            "trigger": 70
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m46",
+            "traits": [
+              "rewind"
+            ],
+            "trigger": 40
+          },
+          {
+            "at": 1,
+            "count": 8,
+            "gap": 0.6,
+            "mouse": "m7",
+            "trigger": 40
+          },
+          {
+            "at": 0,
+            "count": 2,
+            "gap": 3,
+            "mouse": "m47",
+            "trigger": 15
+          },
+          {
+            "at": 600,
+            "count": 3,
+            "every": 2,
+            "gap": 0.4,
+            "mouse": "m47",
+            "repeat": 299,
+            "scale": 7.228916
+          }
+        ]
       }
     ]
   },
   "endlessMeta": {
-    "ends": "2026-11-22",
-    "season": "2026-11-16"
+    "ends": "2026-12-06",
+    "season": "2026-11-30"
   },
   "schemaVersion": 1,
   "source": "https://api.ilovecat520.me/playground/battle",
@@ -6241,7 +9930,7 @@
     "id": 9101,
     "look": 10,
     "min_seconds": 0,
-    "modifier": "heatwave",
+    "modifier": "fog",
     "name": "無盡模式",
     "reward": 0,
     "scale": 1,
@@ -6260,7 +9949,7 @@
         "at": 11,
         "count": 1,
         "gap": 1.2,
-        "mouse": "m8",
+        "mouse": "m12",
         "scale": 1
       },
       {
@@ -6274,7 +9963,7 @@
         "at": 26,
         "count": 1,
         "gap": 1.2,
-        "mouse": "m9",
+        "mouse": "m13",
         "scale": 1.08
       },
       {
@@ -6288,7 +9977,7 @@
         "at": 41,
         "count": 1,
         "gap": 1.2,
-        "mouse": "m10",
+        "mouse": "m14",
         "scale": 1.16
       },
       {
@@ -6302,7 +9991,7 @@
         "at": 56,
         "count": 1,
         "gap": 1.2,
-        "mouse": "m11",
+        "mouse": "m2",
         "scale": 1.25
       },
       {
@@ -6316,7 +10005,7 @@
         "at": 71,
         "count": 1,
         "gap": 1.2,
-        "mouse": "m12",
+        "mouse": "m3",
         "scale": 1.35
       },
       {
@@ -6330,14 +10019,14 @@
         "at": 86,
         "count": 1,
         "gap": 1.2,
-        "mouse": "m13",
+        "mouse": "m4",
         "scale": 1.45
       },
       {
         "at": 94,
         "count": 1,
         "gap": 1.5,
-        "mouse": "m12",
+        "mouse": "m3",
         "scale": 1.45
       },
       {
@@ -6351,7 +10040,7 @@
         "at": 101,
         "count": 1,
         "gap": 1.2,
-        "mouse": "m14",
+        "mouse": "m5",
         "scale": 1.56
       },
       {
@@ -6365,7 +10054,7 @@
         "at": 131,
         "count": 1,
         "gap": 1.2,
-        "mouse": "m2",
+        "mouse": "m6",
         "scale": 1.81
       },
       {
@@ -6386,14 +10075,14 @@
         "at": 161,
         "count": 1,
         "gap": 1.2,
-        "mouse": "m3",
+        "mouse": "m8",
         "scale": 2.1
       },
       {
         "at": 169,
         "count": 1,
         "gap": 1.5,
-        "mouse": "m2",
+        "mouse": "m6",
         "scale": 2.1
       },
       {
@@ -6407,7 +10096,7 @@
         "at": 191,
         "count": 2,
         "gap": 1.2,
-        "mouse": "m4",
+        "mouse": "m9",
         "scale": 2.44
       },
       {
@@ -6421,7 +10110,7 @@
         "at": 221,
         "count": 2,
         "gap": 1.2,
-        "mouse": "m5",
+        "mouse": "m10",
         "scale": 2.83
       },
       {
@@ -6435,14 +10124,14 @@
         "at": 251,
         "count": 2,
         "gap": 1.2,
-        "mouse": "m6",
+        "mouse": "m11",
         "scale": 3.28
       },
       {
         "at": 259,
         "count": 2,
         "gap": 1.5,
-        "mouse": "m5",
+        "mouse": "m10",
         "scale": 3.28
       },
       {
@@ -6456,7 +10145,7 @@
         "at": 281,
         "count": 2,
         "gap": 1.2,
-        "mouse": "m8",
+        "mouse": "m12",
         "scale": 3.8
       },
       {
@@ -6480,7 +10169,7 @@
         "at": 311,
         "count": 2,
         "gap": 1.2,
-        "mouse": "m9",
+        "mouse": "m13",
         "scale": 4.41
       },
       {
@@ -6494,14 +10183,14 @@
         "at": 341,
         "count": 2,
         "gap": 1.2,
-        "mouse": "m10",
+        "mouse": "m14",
         "scale": 5.12
       },
       {
         "at": 349,
         "count": 2,
         "gap": 1.5,
-        "mouse": "m9",
+        "mouse": "m13",
         "scale": 5.12
       },
       {
@@ -6515,7 +10204,7 @@
         "at": 371,
         "count": 3,
         "gap": 1.2,
-        "mouse": "m11",
+        "mouse": "m2",
         "scale": 5.94
       },
       {
@@ -6529,7 +10218,7 @@
         "at": 401,
         "count": 3,
         "gap": 1.2,
-        "mouse": "m12",
+        "mouse": "m3",
         "scale": 6.89,
         "traits": [
           "frostproof"
@@ -6546,14 +10235,14 @@
         "at": 431,
         "count": 3,
         "gap": 1.2,
-        "mouse": "m13",
+        "mouse": "m4",
         "scale": 7.99
       },
       {
         "at": 439,
         "count": 2,
         "gap": 1.5,
-        "mouse": "m12",
+        "mouse": "m3",
         "scale": 7.99
       },
       {
@@ -6577,7 +10266,7 @@
         "at": 461,
         "count": 3,
         "gap": 1.2,
-        "mouse": "m14",
+        "mouse": "m5",
         "scale": 9.27,
         "traits": [
           "frostproof"
@@ -6594,7 +10283,7 @@
         "at": 491,
         "count": 3,
         "gap": 1.2,
-        "mouse": "m2",
+        "mouse": "m6",
         "scale": 10.75
       },
       {
@@ -6608,7 +10297,7 @@
         "at": 521,
         "count": 3,
         "gap": 1.2,
-        "mouse": "m3",
+        "mouse": "m8",
         "scale": 12.47,
         "traits": [
           "frostproof"
@@ -6618,7 +10307,7 @@
         "at": 529,
         "count": 3,
         "gap": 1.5,
-        "mouse": "m2",
+        "mouse": "m6",
         "scale": 12.47,
         "traits": [
           "frostproof"
@@ -6635,7 +10324,7 @@
         "at": 551,
         "count": 4,
         "gap": 1.2,
-        "mouse": "m4",
+        "mouse": "m9",
         "scale": 14.46
       },
       {
@@ -6649,7 +10338,7 @@
         "at": 581,
         "count": 4,
         "gap": 1.2,
-        "mouse": "m5",
+        "mouse": "m10",
         "scale": 16.78,
         "traits": [
           "frostproof"
@@ -6676,14 +10365,14 @@
         "at": 611,
         "count": 4,
         "gap": 1.2,
-        "mouse": "m6",
+        "mouse": "m11",
         "scale": 19.46
       },
       {
         "at": 619,
         "count": 3,
         "gap": 1.5,
-        "mouse": "m5",
+        "mouse": "m10",
         "scale": 19.46
       },
       {
@@ -6697,7 +10386,7 @@
         "at": 641,
         "count": 4,
         "gap": 1.2,
-        "mouse": "m8",
+        "mouse": "m12",
         "scale": 23.35,
         "traits": [
           "frostproof"
@@ -6714,7 +10403,7 @@
         "at": 671,
         "count": 4,
         "gap": 1.2,
-        "mouse": "m9",
+        "mouse": "m13",
         "scale": 28.02
       },
       {
@@ -6728,7 +10417,7 @@
         "at": 701,
         "count": 4,
         "gap": 1.2,
-        "mouse": "m10",
+        "mouse": "m14",
         "scale": 33.63,
         "traits": [
           "frostproof"
@@ -6738,7 +10427,7 @@
         "at": 709,
         "count": 3,
         "gap": 1.5,
-        "mouse": "m9",
+        "mouse": "m13",
         "scale": 33.63,
         "traits": [
           "frostproof"
@@ -6755,7 +10444,7 @@
         "at": 731,
         "count": 5,
         "gap": 1.2,
-        "mouse": "m11",
+        "mouse": "m2",
         "scale": 40.35
       },
       {
@@ -6779,7 +10468,7 @@
         "at": 761,
         "count": 5,
         "gap": 1.2,
-        "mouse": "m12",
+        "mouse": "m3",
         "scale": 48.42,
         "traits": [
           "frostproof"
@@ -6796,14 +10485,14 @@
         "at": 791,
         "count": 5,
         "gap": 1.2,
-        "mouse": "m13",
+        "mouse": "m4",
         "scale": 58.11
       },
       {
         "at": 799,
         "count": 4,
         "gap": 1.5,
-        "mouse": "m12",
+        "mouse": "m3",
         "scale": 58.11
       },
       {
@@ -6817,7 +10506,7 @@
         "at": 821,
         "count": 5,
         "gap": 1.2,
-        "mouse": "m14",
+        "mouse": "m5",
         "scale": 69.73,
         "traits": [
           "frostproof"
@@ -6834,7 +10523,7 @@
         "at": 851,
         "count": 5,
         "gap": 1.2,
-        "mouse": "m2",
+        "mouse": "m6",
         "scale": 83.68
       },
       {
@@ -6848,7 +10537,7 @@
         "at": 881,
         "count": 5,
         "gap": 1.2,
-        "mouse": "m3",
+        "mouse": "m8",
         "scale": 100.41,
         "traits": [
           "frostproof"
@@ -6858,7 +10547,7 @@
         "at": 889,
         "count": 4,
         "gap": 1.5,
-        "mouse": "m2",
+        "mouse": "m6",
         "scale": 100.41,
         "traits": [
           "frostproof"

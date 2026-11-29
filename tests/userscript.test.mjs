@@ -198,8 +198,9 @@ test("the userscript is syntactically valid and exposes both workflows", () => {
   assert.match(source, /CC-BY 4\.0/);
   assert.match(source, /<svg viewBox="0 0 36 36" aria-hidden="true">/);
   assert.doesNotMatch(source, />🐱<\/button>/);
-  assert.match(source, /apiGet\("raid"\)/);
-  assert.match(source, /apiGet\("state"\)/);
+  assert.match(source, /optional\("raid"\)/);
+  assert.match(source, /optional\("boss"\)/);
+  assert.match(source, /optional\("state"\)/);
   assert.match(source, /js-scope/);
   assert.match(source, /复制所选 JSON/);
   assert.match(source, /下载所选 JSON/);
@@ -946,6 +947,37 @@ test("selected export creates a simulator snapshot from only chosen stages", () 
   });
   assert.equal(dailyAndEndless.stage.id, 9101);
   assert.deepEqual(dailyAndEndless.catalog.stages.map((stage) => stage.id), [504]);
+});
+
+test("weekly boss export preserves the live stage and public rotation metadata only", () => {
+  const buildStageEntries = markedFunction("buildStageEntries");
+  const buildSelectedSnapshot = markedFunction("buildSelectedSnapshot");
+  const stage = { id: 9013, name: "Owner Cat", boss_mode: "regen", waves: [{ mouse: "boss_owner" }] };
+  const weekly = {
+    stage,
+    monday: "2026-11-30",
+    ends: 1796572800,
+    mode: { key: "regen", name: "Second wind" },
+    attempts_left: 2,
+    mine: { best: 100 },
+    leaders: [{ uid: "private" }],
+  };
+  const now = weekly.ends * 1000 - 1;
+  const endless = { stage: { id: 9101, name: "endless", waves: [] } };
+  const selectedStages = buildStageEntries({}, endless, null, null, weekly, now);
+  assert.deepEqual(selectedStages.map(e => e.key), ["endless:9101", "boss:9013"]);
+  assert.equal(buildStageEntries({}, endless, null, null, weekly, now + 1).length, 1);
+
+  const exportSnapshot = (entries) => buildSelectedSnapshot({ catalog: {}, selectedStages: entries,
+    includeCatalog: true, capturedAt: new Date(now).toISOString(), source: "https://example.test/" });
+  const snap = exportSnapshot(selectedStages);
+  assert.equal(snap.stage.id, 9101);
+  assert.equal(selectStage(snap, 9013), stage);
+  assert.deepEqual(snap.bossMeta, {
+    season: "2026-11-30", endsAt: "2026-12-06T16:00:00.000Z", modeName: "Second wind",
+  });
+  assert.doesNotMatch(JSON.stringify(snap), /attempts_left|mine|leaders|private/);
+  assert.equal(selectStage(exportSnapshot([selectedStages[1]])), stage);
 });
 
 test("only owned cat levels can be added to the export", () => {

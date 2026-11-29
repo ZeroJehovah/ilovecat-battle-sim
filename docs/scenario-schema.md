@@ -2,7 +2,7 @@
 
 ## Files
 
-- `data/snapshot.json`: captured catalog, current endless stage, and non-sensitive capture metadata. The 2026-11-16 export updates the catalog and heatwave endless season; its 40 fixed campaign stages retain their 2026-11-13 capture. `captureCoverage` records these separate dates.
+- `data/snapshot.json`: public catalog, current endless stage, weekly boss stage and capture metadata. The 2026-11-30 capture has 43 cats, 57 mice and campaign stages 1–70. The default `stage` is still endless; use `bossStage` by id and see `bossMeta` for the rotation date and expiry.
 - `examples/endless-current.json`: one scenario object.
 - `examples/endless-compare.json`: an array of scenario objects for `compare`.
 
@@ -40,7 +40,7 @@
 }
 ```
 
-- `stageId`: id from the captured catalog. Omit it to use `.stage` (the captured endless stage, currently 9101).
+- `stageId`: id of a captured stage, including the separate weekly boss (9013 in the 2026-11-30 snapshot). Omit it to use `.stage` (the captured endless stage, currently 9101).
 - `stage`: optional inline stage object. When present it takes precedence over `stageId`; use this for event stages that are not part of the captured catalog.
 - `team`: each entry is a unique cat id plus a level. Repeated copies on the field come from repeatedly deploying one slot.
 - `teamSlots`: optional team slot cap. It defaults to the catalog's `team_size` (currently 10). For current endless stage `9101`, set it to `11` to model the borrowed house-cat slot added on 2026-11-12. The extra slot is an explicit offline assumption; the snapshot does not capture lender availability or entitlement, and the simulator rejects an 11-slot campaign team.
@@ -51,14 +51,25 @@
 
 ## Current release rules
 
-The engine always advances in fixed `0.02`-second steps. The 2026-11-13 snapshot and mechanics include:
+The engine always advances in fixed `0.02`-second steps. Timed stages end on the client tick limit: a 90-second battle ends after 4500 steps. The release includes:
 
 - dodge before damage for both cats and mice, followed by armor reduction;
 - full-moon mice restoring 1% of maximum HP per second;
 - cat-tower level `N` multiplying base HP by `1 + 0.15 × N`;
 - paw cannon level `N` dealing `150 + 20 × N` damage and charging in `30 - 0.5 × N` seconds;
-- Desert Traveler burn ticks, Gear Artificer turrets, and the released chapter 3–4 traits, summons and stage twists described in `../docs/战斗机制与实现依据.md`;
+- Desert Traveler burn ticks, Gear Artificer turrets, convoy, treasure, and the wave traits sent by the client. Mouse species names alone do not make a trait active; campaign chapter 7 and later additionally give A-tier mice rage.
+- Flying and bomber behavior, anti-air and lightning diversion, stage wind and lightning, temporary grounding, time stops, mud, pendulum crossings and the countdown attack increase. Wind and lightning fire once per configured pulse; a lightning strike takes one draw from the battle RNG. Time stops let Timewarp and Winter Queen (`s2`, `s5`) act and do not pause the global wallet or deployment cooldown.
+- Pearl Clam's cleanse, the strongest living guard aura in range (before personal armor), and Star Conjurer's short-lived kittens. Kittens count toward the 20 cats in the field; expiry or loss does not count as a deployed cat loss.
 - the optional 11th endless slot through `teamSlots: 11`.
+
+### Weekly boss
+
+Set `stage.boss` to the scoring target and `stage.boss_mode` to the rotation key. The named boss must appear in the stage waves. The weekly boss and the fortress have separate health and damage totals. Skills run from the boss's first spawn tick, independently of freeze or attack cooldown:
+
+- Every 12 seconds, the boss summons four `m7` mice in front of itself. An ultimate every 20 seconds does 3× the boss's attack to cats within 450, bypasses dodge, and attempts an 80-unit shove.
+- `regen` restores 3% of the boss's **missing** HP every 15 seconds. Score is `round(max(0, directDamage - healing) * 1.2)`; use unrounded healing before rounding the score.
+- `frenzy` starts the boss with 1.5× attack (rounded) and move speed. `bellstorm` doubles the bell summons. `commoner` rejects A/S cats. `frost` gives cats and mice 0.8× movement speed and cat slots 0.7× deployment cooldown.
+- `guards` adds two `m9` guards alongside the boss. Only those two grant the score bonus: each one defeated adds 20%, up to 40%. A stage without `boss_mode` still reports direct boss damage without weekly mechanics.
 
 ## Automatic policy
 
@@ -147,14 +158,14 @@ A single run reports:
 - `round`: `min(30, floor(duration / 30) + 1)` for the endless display convention.
 - `teamSlots`, `towerHp`, `towerMaxHp`, `enemyBaseHp`, `enemyBaseMaxHp`, `money`, `walletLevel`, `field`, and `fieldCount`.
 - `fortressDamage`: net enemy fortress HP loss, `max(0, enemyBaseMaxHp - enemyBaseHp)`, using the reported rounded remaining HP. Shields and undefeated guards can block effective loss; attempted hit amounts and overkill are not counted as additional fortress damage.
-- `bossDamage`: direct damage dealt to the stage's declared boss. On a timed boss stage that cannot be defeated in one attempt, this is the primary score metric.
+- `bossDamage`: direct damage dealt to the stage's declared boss, capped by its HP at each hit. For weekly stages also use `bossScore` (the client formula, after healing and the mode bonus) and `bossHealing` (rounded total healing from the weekly mechanic). Rank weekly strategies by `bossScore`. None of these fields includes fortress damage.
 - `stats`: deployments, mouse kills, cat losses, and rage triggers.
 - `telemetry`: damage, kills, healing, deployment counts, deaths, maximum simultaneous copies, and first deployment/death times by cat id.
 - `deaths`: individual cat loss timestamps and positions.
 - `events`: only with `--events`; useful for precise hit/heal/freeze/rage timing.
 - `actionLog`: only with `--trace`; every deploy, wallet, and cannon action with its battle-clock time.
 
-Batch output adds duration, fortress-damage and boss-damage mean, minimum, P10, median, P90, maximum, plus result counts and round counts. `fullDurationFortressDamage` contains the same damage statistics and `runs` for the subset with `result: "timeup"`; it is `null` when no run reaches the time limit. Table and Markdown output show the full-duration fraction explicitly. A shorter `maxTime` result (`limit`) is not a full-duration success. Compare uses one shared seed range for every candidate.
+Batch output adds the mean, minimum, P10, median, P90 and maximum for duration, fortress damage and boss damage, plus result counts and round counts. A weekly boss batch also reports the score distribution. `fullDurationFortressDamage` contains the same damage statistics and `runs` for the subset with `result: "timeup"`; it is `null` when no run reaches the time limit. Table and Markdown output show the full-duration fraction explicitly. A shorter `maxTime` result (`limit`) is not a full-duration success. Compare uses one shared seed range for every candidate.
 
 Endless comparisons report both the requested survival threshold rate and duration distribution, plus fortress damage. A full-duration rate is useful context but is not a required objective unless the scenario says so. When the target is at least 14 minutes, report the fraction reaching 840 seconds, duration mean and P10/P50/P90, full-duration rate, and all-run fortress-damage mean; report the full-duration-only damage mean separately. State sample size, seed range, and rate uncertainty. Boss-unit damage is separate from fortress damage. No combined scoring formula is assumed.
 
@@ -165,6 +176,6 @@ When aggregating legacy samples without `fortressDamage`, the two fortress-stati
 - The snapshot captures current numeric data, not entitlement, expiry, feeding progress, inventory, or the saved team.
 - A `teamSlots: 11` run models a borrowed house cat only when the caller explicitly declares it. This does not prove that a lender or offer exists in the live game.
 - Battle items are modeled as battle effects only; their can cost and inventory are not enforced.
-- Current regression coverage targets the 40 public campaign stages and stage 9101. Chapter 10 and catalog-only later mice are not yet validated against released stages.
+- Tests cover the weekly boss, currently exposed chapter mechanics through chapter 7, and endless stage 9101. Unreleased waves and chapter 8–10 behavior are outside this validation.
 - The simulator does not enforce UI key, network, or human reaction constraints. Automatic replacement is therefore optimistic.
 - A seed controls the client RNG sequence. It reproduces this simulator's rolls, not an unobserved server roll.
