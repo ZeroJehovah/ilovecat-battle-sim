@@ -77,6 +77,7 @@ test("the userscript is syntactically valid and exposes both workflows", () => {
   assert.match(source, /scheduleMiss/);
   assert.match(source, /autoStart/);
   assert.match(source, /findPreparationRuntime/);
+  assert.match(source, /preparationTeamIds/);
   assert.match(source, /validatePreparation/);
   assert.match(source, /BATTLE_START_TIMEOUT_MS/);
   assert.match(source, /requirePlaying/);
@@ -683,6 +684,31 @@ test("validation separates JSON success from an unavailable preparation screen",
     { type: "success", text: "JSON 解析成功。" },
     { type: "warning", text: "当前未处于战斗准备界面。" },
   ]);
+});
+
+test("preparation validation follows the visibly selected squad when React team props lag", () => {
+  const preparationTeamIds = markedFunction("preparationTeamIds");
+  const buttons = [
+    { innerText: "编队 1", getAttribute: (name) => name === "aria-pressed" ? "true" : null },
+    { innerText: "编队 2", getAttribute: (name) => name === "aria-pressed" ? "false" : null },
+    { innerText: "编队 3", getAttribute: (name) => name === "aria-pressed" ? "false" : null },
+  ];
+  const dialog = { querySelectorAll: (selector) => selector === "button" ? buttons : [] };
+  const props = {
+    team: ["stale-team"],
+    activeTeam: 1,
+    state: {
+      active_team: 1,
+      team: ["stale-team"],
+      teams: [["selected-a", "selected-b"], ["other-team"], []],
+    },
+  };
+
+  assert.deepEqual(preparationTeamIds(props, dialog), ["selected-a", "selected-b"]);
+
+  buttons[0].getAttribute = () => "false";
+  buttons[1].getAttribute = () => "true";
+  assert.deepEqual(preparationTeamIds(props, dialog), ["other-team"]);
 });
 
 test("validation reports stage, team and item errors separately", () => {
