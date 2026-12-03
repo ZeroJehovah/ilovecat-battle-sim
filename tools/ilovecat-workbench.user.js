@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         喵喵的逆袭 · 数据导出与策略执行
 // @namespace    https://github.com/ZeroJehovah/ilovecat-battle-sim
-// @version      0.10.1
+// @version      0.11.0
 // @description  按范围只读导出战斗数据与 JS，并从在线索引或本地文件选择策略操作战斗页面
 // @match        https://api.ilovecat520.me/*
 // @updateURL    https://raw.githubusercontent.com/ZeroJehovah/ilovecat-battle-sim/main/tools/ilovecat-workbench.user.js
@@ -22,9 +22,9 @@
 
   const STRATEGY_FORMAT = "ilovecat-battle-strategy";
   const EXPORT_FORMAT = "ilovecat-game-export";
-  const USERSCRIPT_VERSION = "0.10.1";
+  const USERSCRIPT_VERSION = "0.11.0";
   const STRATEGY_INDEX_URL = "https://github.com/ZeroJehovah/ilovecat-battle-sim-docs/raw/main/strategies/index.json";
-  const STRATEGY_INDEX_TTL_MS = 5 * 60 * 1000;
+  const ONLINE_STRATEGY_STORAGE_KEY = "ilovecat-online-strategies-v1";
   const ACTION_GAP_MS = 250;
   const LOOP_MS = 100;
   const BATTLE_START_TIMEOUT_MS = 20000;
@@ -75,8 +75,11 @@
   let selectedOnlineStrategyId = "";
   let selectedOnlineStageId = "";
   let onlineStrategyIndex = null;
-  let onlineStrategyIndexPromise = null;
-  let onlineStrategyIndexLoadedAt = 0;
+  let onlineStrategyCache = null;
+  let onlineStrategyCacheLoadPromise = null;
+  let onlineStrategyPullPromise = null;
+  let onlineStrategyCheckPromise = null;
+  let onlineStrategyCheckToken = 0;
   let strategyExpiryTimer = null;
   let hiddenWorkbench = null;
   let autoExecution = null;
@@ -94,6 +97,7 @@
     destroy() {
       detachReviewTap();
       unregisterMenuCommands();
+      onlineStrategyCheckToken++;
       if (strategyExpiryTimer) clearTimeout(strategyExpiryTimer);
       strategyExpiryTimer = null;
       cancelAutoExecution("", false);
@@ -188,10 +192,14 @@
           font-weight: 700;
         }
         .online-stage-empty { color: #b9ad98; font-size: 11px; }
+        .online-strategy-notice { color: #b9ad98; font-size: 11px; line-height: 1.55; }
+        .online-strategy-notice.update { color: #ffe0a3; }
+        .online-strategy-notice.error { color: #ff9d9d; }
         .online-strategies {
           display: flex; flex-direction: column; gap: 7px; max-height: 250px;
           overflow: auto; padding-right: 2px;
         }
+        .online-strategies.loading .online-strategy-empty { text-align: center; }
         .online-strategy {
           width: 100%; display: flex; flex-direction: column; gap: 5px;
           padding: 9px 10px; border: 1px solid #3e4857; border-radius: 9px;
@@ -377,11 +385,12 @@
         </div>
         <div class="view" data-view="online" hidden>
           <div class="strategy-source">
-            <div class="online-stage-filters loading" role="group" aria-label="在线策略关卡筛选">
-              <span class="online-stage-empty">加载后显示支持的关卡</span>
+            <div class="online-strategy-notice" role="status" hidden></div>
+            <div class="online-stage-filters" role="group" aria-label="在线策略关卡筛选">
+              <span class="online-stage-empty">尚未缓存策略</span>
             </div>
             <div class="online-strategies" role="listbox" aria-label="在线策略列表">
-              <div class="online-strategy-empty">打开此页后自动加载，请稍候。</div>
+              <div class="online-strategy-empty">点击刷新图标手动拉取策略，之后可直接使用本地缓存。</div>
             </div>
           </div>
         </div>
@@ -447,6 +456,7 @@
       strategyFile: root.querySelector(".strategy-file"),
       onlineStageFilters: root.querySelector(".online-stage-filters"),
       onlineStrategies: root.querySelector(".online-strategies"),
+      onlineStrategyNotice: root.querySelector(".online-strategy-notice"),
       localFileStatus: root.querySelector(".local-file-status"),
       executionPanel: root.querySelector(".execution-panel"),
       autoStart: root.querySelector(".auto-start"),
@@ -570,7 +580,7 @@
     });
     ui.onlineStageFilters.addEventListener("click", (event) => {
       if (event.target.closest(".refresh-strategies")) {
-        if (!busy && !executor) runBusy(() => ensureOnlineStrategies(true));
+        if (!busy && !executor && !autoExecution) runBusy(() => pullOnlineStrategies());
         return;
       }
       const button = event.target.closest(".online-stage-filter");
@@ -1070,8 +1080,7 @@
     ui.executionPanel.hidden = name === "export";
     if (name === "export") ensureStageOptions().catch((error) => setExportStatus(error.message, true));
     if (name === "online") {
-      if (onlineStrategyIndex) renderOnlineStrategies();
-      ensureOnlineStrategies().catch(() => {});
+      checkOnlineStrategies().catch(() => {});
     }
   }
 
@@ -1164,8 +1173,8 @@
     const refresh = document.createElement("button");
     refresh.type = "button";
     refresh.className = "refresh-strategies";
-    refresh.title = "刷新策略";
-    refresh.setAttribute("aria-label", "刷新策略");
+    refresh.title = "手动拉取策略并缓存";
+    refresh.setAttribute("aria-label", "手动拉取策略并缓存");
     refresh.innerHTML = REFRESH_ICON_SVG;
     if (!stages.length) {
       const empty = document.createElement("span");
@@ -1189,7 +1198,14 @@
   }
 
   function renderOnlineStrategies() {
-    if (!onlineStrategyIndex) return;
+    if (onlineStrategyPullPromise) return;
+    ui.onlineStrategies.classList.remove("loading");
+    if (!onlineStrategyIndex) {
+      renderOnlineStageFilters([], "尚未缓存策略");
+      ui.onlineStrategies.replaceChildren(onlineEmpty("点击刷新图标手动拉取策略，之后可直接使用本地缓存。"));
+      syncStrategyControls();
+      return;
+    }
     const active = activeOnlineStrategies(onlineStrategyIndex);
     if (selectedOnlineStrategyId && !active.some((entry) => entry.id === selectedOnlineStrategyId)) {
       clearActiveStrategy("原在线策略已过期或移除，请重新选择策略。", true);
@@ -1286,60 +1302,126 @@
     renderOnlineStrategies();
   }
 
-  async function ensureOnlineStrategies(force = false) {
-    if (onlineStrategyIndexPromise) return onlineStrategyIndexPromise;
-    const expired = onlineStrategyIndex && Date.now() - onlineStrategyIndexLoadedAt > STRATEGY_INDEX_TTL_MS;
-    force ||= expired;
-    if (!force && onlineStrategyIndex) return onlineStrategyIndex;
-    if (force && selectedOnlineStrategyId) {
-      clearActiveStrategy("正在刷新有效策略列表，请重新选择在线策略。");
-    }
-    if (!onlineStrategyIndex) {
-      ui.onlineStrategies.replaceChildren(onlineEmpty("正在读取在线策略索引…"));
-    }
-    onlineStrategyIndexPromise = (async () => {
-      const text = await requestRemoteText(STRATEGY_INDEX_URL);
-      const index = parseStrategyIndex(text);
-      onlineStrategyIndex = index;
-      onlineStrategyIndexLoadedAt = Date.now();
-      if (selectedOnlineStrategyId && !activeOnlineStrategies(index).some((entry) => entry.id === selectedOnlineStrategyId)) {
-        clearActiveStrategy("原在线策略已过期或从有效索引移除，请重新选择策略。", true);
+  function setOnlineStrategyNotice(message, state = "") {
+    ui.onlineStrategyNotice.textContent = message;
+    ui.onlineStrategyNotice.hidden = !message;
+    ui.onlineStrategyNotice.classList.toggle("update", state === "update");
+    ui.onlineStrategyNotice.classList.toggle("error", state === "error");
+  }
+
+  function applyOnlineStrategyCache(cache) {
+    onlineStrategyCache = cache;
+    onlineStrategyIndex = cache.index;
+    scheduleOnlineStrategyExpiry(cache.index);
+  }
+
+  async function loadCachedOnlineStrategies() {
+    onlineStrategyCacheLoadPromise ??= (async () => {
+      try {
+        const raw = typeof GM_getValue === "function"
+          ? await GM_getValue(ONLINE_STRATEGY_STORAGE_KEY, "")
+          : typeof globalThis.GM?.getValue === "function"
+            ? await globalThis.GM.getValue(ONLINE_STRATEGY_STORAGE_KEY, "")
+            : pageWindow.localStorage.getItem(ONLINE_STRATEGY_STORAGE_KEY);
+        if (raw) applyOnlineStrategyCache(parseOnlineStrategyCache(raw));
+      } catch {
+        setOnlineStrategyNotice("本地缓存读取失败，请手动拉取策略。", "error");
       }
-      scheduleOnlineStrategyExpiry(index);
       renderOnlineStrategies();
-      return index;
+    })();
+    return onlineStrategyCacheLoadPromise;
+  }
+
+  async function saveOnlineStrategyCache(cache) {
+    const text = JSON.stringify(cache);
+    if (typeof GM_setValue === "function") {
+      await GM_setValue(ONLINE_STRATEGY_STORAGE_KEY, text);
+    } else if (typeof globalThis.GM?.setValue === "function") {
+      await globalThis.GM.setValue(ONLINE_STRATEGY_STORAGE_KEY, text);
+    } else {
+      pageWindow.localStorage.setItem(ONLINE_STRATEGY_STORAGE_KEY, text);
+    }
+  }
+
+  async function checkOnlineStrategies() {
+    await loadCachedOnlineStrategies();
+    if (onlineStrategyPullPromise) return;
+    if (onlineStrategyCheckPromise) return onlineStrategyCheckPromise;
+    renderOnlineStrategies();
+    const cache = onlineStrategyCache;
+    const token = onlineStrategyCheckToken;
+    setOnlineStrategyNotice("正在检查策略更新…");
+    onlineStrategyCheckPromise = (async () => {
+      try {
+        const changed = await checkOnlineStrategyUpdates(cache);
+        if (token !== onlineStrategyCheckToken) return;
+        if (!cache) {
+          setOnlineStrategyNotice("在线策略可手动拉取，点击刷新图标保存到本地。", "update");
+        } else if (changed) {
+          setOnlineStrategyNotice("在线策略有更新，点击刷新图标手动拉取。", "update");
+        } else if (changed === null) {
+          setOnlineStrategyNotice("暂时无法确认策略更新，可点击刷新图标手动拉取。");
+        } else {
+          setOnlineStrategyNotice("");
+        }
+      } catch (error) {
+        if (token === onlineStrategyCheckToken) {
+          setOnlineStrategyNotice(`检查更新失败：${error.message} ${cache ? "仍可使用未过期的缓存策略。" : "可点击刷新图标手动拉取。"}`, "error");
+        }
+      }
     })();
     try {
-      return await onlineStrategyIndexPromise;
+      await onlineStrategyCheckPromise;
+    } finally {
+      onlineStrategyCheckPromise = null;
+    }
+  }
+
+  async function pullOnlineStrategies() {
+    await loadCachedOnlineStrategies();
+    if (onlineStrategyPullPromise) return onlineStrategyPullPromise;
+    onlineStrategyCheckToken++;
+    setOnlineStrategyNotice("");
+    ui.onlineStageFilters.classList.add("loading");
+    ui.onlineStageFilters.replaceChildren();
+    ui.onlineStrategies.classList.add("loading");
+    ui.onlineStrategies.replaceChildren(onlineEmpty("正在拉取策略列表和详情并缓存…"));
+    onlineStrategyPullPromise = (async () => {
+      const cache = await downloadOnlineStrategyCache();
+      await saveOnlineStrategyCache(cache);
+      if (selectedOnlineStrategyId) clearActiveStrategy("策略缓存已更新，请重新选择在线策略。");
+      applyOnlineStrategyCache(cache);
+      setOnlineStrategyNotice("策略已拉取并保存到本地。");
+      return cache;
+    })();
+    try {
+      return await onlineStrategyPullPromise;
     } catch (error) {
-      if (!onlineStrategyIndex) {
-        ui.onlineStrategies.replaceChildren(onlineEmpty("在线索引读取失败。可检查 GitHub 登录态后刷新，或使用本地 JSON。"));
-        renderOnlineStageFilters([], "读取失败，点击刷新重试");
-      }
+      setOnlineStrategyNotice(`拉取或缓存失败：${error.message} ${onlineStrategyCache ? "原缓存已保留。" : "请点击刷新图标重试。"}`, "error");
       throw error;
     } finally {
-      onlineStrategyIndexPromise = null;
-      syncStrategyControls();
+      onlineStrategyPullPromise = null;
+      renderOnlineStrategies();
     }
   }
 
   async function selectOnlineStrategy(id) {
-    const index = onlineStrategyIndex ?? await ensureOnlineStrategies();
+    await loadCachedOnlineStrategies();
+    const index = onlineStrategyIndex;
+    if (!index) throw new Error("尚未缓存在线策略，请先手动拉取。");
     const entry = activeOnlineStrategies(index).find((strategy) => strategy.id === id);
     if (!entry) {
       const known = index.strategies.find((strategy) => strategy.id === id);
       throw new Error(known ? "选中的在线策略已过期，请刷新后重新选择。" : "选中的在线策略已不在最新索引中，请刷新后重试。");
     }
     setRunStatus("正在载入策略并自动校验…");
-    try {
-      const text = await requestRemoteText(entry.rawUrl);
-      setActiveStrategy(text, entry.id);
-      renderOnlineStrategies();
-      await validateFromUi();
-      renderOnlineStrategies();
-    } catch (error) {
-      throw error;
-    }
+    const text = onlineStrategyCache.documents[entry.id]?.text;
+    if (!text) throw new Error("策略详情缓存缺失，请重新手动拉取。");
+    validateIndexedStrategy(index, entry, parseStrategy(text));
+    setActiveStrategy(text, entry.id);
+    renderOnlineStrategies();
+    await validateFromUi();
+    renderOnlineStrategies();
   }
 
   function setExportStatus(message, error = false) {
@@ -2102,21 +2184,95 @@
   }
   // end testable:validateIndexedStrategy
 
-  async function requestRemoteText(url) {
+  // testable:remoteStrategyRevision
+  function remoteStrategyRevision(headers = "") {
+    return {
+      etag: String(headers ?? "").match(/^etag:[ \t]*([^\r\n]*)/im)?.[1]?.trim() ?? "",
+      lastModified: String(headers ?? "").match(/^last-modified:[ \t]*([^\r\n]*)/im)?.[1]?.trim() ?? "",
+    };
+  }
+  // end testable:remoteStrategyRevision
+
+  // testable:strategyRevisionChanged
+  function strategyRevisionChanged(previous, current) {
+    if (previous?.etag && current?.etag) {
+      return previous.etag.replace(/^W\//, "") !== current.etag.replace(/^W\//, "");
+    }
+    if (previous?.lastModified && current?.lastModified) {
+      return previous.lastModified !== current.lastModified;
+    }
+    return null;
+  }
+  // end testable:strategyRevisionChanged
+
+  // testable:parseOnlineStrategyCache
+  function parseOnlineStrategyCache(raw) {
+    const value = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (value?.format !== "ilovecat-online-strategy-cache" || value.version !== 1
+      || !Number.isFinite(Date.parse(value.pulledAt))) {
+      throw new Error("在线策略缓存格式无效。");
+    }
+    const index = parseStrategyIndex(JSON.stringify(value.index));
+    const documents = {};
+    for (const entry of index.strategies) {
+      const document = value.documents?.[entry.id];
+      if (typeof document?.text !== "string" || !document.text) throw new Error(`策略 ${entry.title} 的缓存详情缺失。`);
+      validateIndexedStrategy(index, entry, parseStrategy(document.text));
+      documents[entry.id] = { text: document.text, revision: document.revision };
+    }
+    return { format: value.format, version: value.version, pulledAt: value.pulledAt,
+      index, indexRevision: value.indexRevision, documents };
+  }
+  // end testable:parseOnlineStrategyCache
+
+  // testable:downloadOnlineStrategyCache
+  async function downloadOnlineStrategyCache() {
+    const response = await requestRemoteResponse(STRATEGY_INDEX_URL);
+    const index = parseStrategyIndex(response.text);
+    const documents = {};
+    // Keep one complete generation, including expired entries; expiry is handled locally.
+    for (const entry of index.strategies) {
+      const document = await requestRemoteResponse(entry.rawUrl);
+      validateIndexedStrategy(index, entry, parseStrategy(document.text));
+      documents[entry.id] = { text: document.text, revision: document.revision };
+    }
+    return { format: "ilovecat-online-strategy-cache", version: 1, pulledAt: new Date().toISOString(),
+      index, indexRevision: response.revision, documents };
+  }
+  // end testable:downloadOnlineStrategyCache
+
+  // testable:checkOnlineStrategyUpdates
+  async function checkOnlineStrategyUpdates(cache) {
+    const response = await requestRemoteResponse(STRATEGY_INDEX_URL, "HEAD");
+    if (!cache) return true;
+    const changed = strategyRevisionChanged(cache.indexRevision, response.revision);
+    if (changed) return true;
+    const revisions = await Promise.all(cache.index.strategies.map(async (entry) => {
+      const document = await requestRemoteResponse(entry.rawUrl, "HEAD");
+      return strategyRevisionChanged(cache.documents[entry.id]?.revision, document.revision);
+    }));
+    if (revisions.some((revision) => revision === true)) return true;
+    return changed === null || revisions.some((revision) => revision === null) ? null : false;
+  }
+  // end testable:checkOnlineStrategyUpdates
+
+  // testable:requestRemoteResponse
+  async function requestRemoteResponse(url, method = "GET") {
     const gmRequest = typeof GM_xmlhttpRequest === "function"
       ? GM_xmlhttpRequest
       : globalThis.GM?.xmlHttpRequest?.bind(globalThis.GM);
     if (typeof gmRequest === "function") {
       return new Promise((resolve, reject) => {
         gmRequest({
-          method: "GET",
+          method,
           url,
           timeout: 20000,
           anonymous: false,
           headers: { Accept: "application/json", "Cache-Control": "no-cache" },
           onload(response) {
-            if (response.status >= 200 && response.status < 300 && response.responseText) {
-              resolve(response.responseText);
+            if (response.status >= 200 && response.status < 300 && (method === "HEAD" || response.responseText)) {
+              resolve({ text: method === "HEAD" ? "" : response.responseText,
+                revision: remoteStrategyRevision(response.responseHeaders) });
               return;
             }
             const hint = [401, 403, 404].includes(response.status)
@@ -2136,6 +2292,7 @@
     let response;
     try {
       response = await fetch(url, {
+        method,
         credentials: "include",
         cache: "no-store",
         headers: { Accept: "application/json" },
@@ -2149,8 +2306,10 @@
         : "";
       throw new Error(`HTTP ${response.status}。${hint}`);
     }
-    return response.text();
+    return { text: method === "HEAD" ? "" : await response.text(),
+      revision: { etag: response.headers.get("etag") ?? "", lastModified: response.headers.get("last-modified") ?? "" } };
   }
+  // end testable:requestRemoteResponse
 
   // testable:normalizeDeployIntervals
   function normalizeDeployIntervals(value = {}) {
