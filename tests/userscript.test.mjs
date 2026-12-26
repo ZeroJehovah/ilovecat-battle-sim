@@ -104,6 +104,8 @@ test("the userscript is syntactically valid and exposes both workflows", () => {
   assert.match(source, /当前未处于战斗准备界面/);
   assert.doesNotMatch(source, /出战顺序/);
   assert.match(source, /matchesStageTitle/);
+  assert.match(source, /readPreparationStage/);
+  assert.match(source, /props\?\.selected/);
   assert.match(source, /readStageFromFiber/);
   assert.match(source, /validatePreparationStage/);
   assert.match(source, /stageMatch/);
@@ -709,6 +711,28 @@ test("preparation validation follows the visibly selected squad when React team 
   buttons[0].getAttribute = () => "false";
   buttons[1].getAttribute = () => "true";
   assert.deepEqual(preparationTeamIds(props, dialog), ["other-team"]);
+});
+
+test("preparation stage follows the selected prop and localized stage titles", () => {
+  const matchesStageTitle = markedFunction("matchesStageTitle");
+  const readPreparationStage = markedFunction("readPreparationStage", { matchesStageTitle });
+  const selected = { id: 9016, name: "全服头目・站长喵", waves: [] };
+
+  assert.deepEqual(
+    readPreparationStage({ selected, catalog: { stages: [] } }, "全服头目・站长喵", null),
+    { id: 9016, name: "全服头目・站长喵" },
+  );
+  assert.equal(
+    readPreparationStage({ selected }, "全服头目・站长喵", { id: 9013, name: "全服頭目・站長喵" }).id,
+    9016,
+  );
+  assert.equal(
+    readPreparationStage({ catalog: { stages: [{ id: 4, name: "全服头目・站长喵" }] } }, "全服头目・站长喵").id,
+    4,
+  );
+  assert.equal(matchesStageTitle("全服头目・站长喵", "全服頭目・站長喵"), true);
+  assert.equal(matchesStageTitle("无尽模式", "無盡模式"), true);
+  assert.equal(matchesStageTitle("第 4 关", "全服頭目・站長喵"), false);
 });
 
 test("validation reports stage, team and item errors separately", () => {

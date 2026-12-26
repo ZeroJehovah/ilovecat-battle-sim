@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         喵喵的逆袭 · 数据导出与策略执行
 // @namespace    https://github.com/ZeroJehovah/ilovecat-battle-sim
-// @version      0.11.0
+// @version      0.11.1
 // @description  按范围只读导出战斗数据与 JS，并从在线索引或本地文件选择策略操作战斗页面
 // @match        https://api.ilovecat520.me/*
 // @updateURL    https://raw.githubusercontent.com/ZeroJehovah/ilovecat-battle-sim/main/tools/ilovecat-workbench.user.js
@@ -22,7 +22,7 @@
 
   const STRATEGY_FORMAT = "ilovecat-battle-strategy";
   const EXPORT_FORMAT = "ilovecat-game-export";
-  const USERSCRIPT_VERSION = "0.11.0";
+  const USERSCRIPT_VERSION = "0.11.1";
   const STRATEGY_INDEX_URL = "https://github.com/ZeroJehovah/ilovecat-battle-sim-docs/raw/main/strategies/index.json";
   const ONLINE_STRATEGY_STORAGE_KEY = "ilovecat-online-strategies-v1";
   const ACTION_GAP_MS = 250;
@@ -2862,9 +2862,20 @@
     return candidate;
   }
 
+  // testable:matchesStageTitle
   function matchesStageTitle(title, stageName) {
-    const normalizedTitle = String(title).replace(/\s+/g, " ").trim();
-    const normalizedName = String(stageName).replace(/\s+/g, " ").trim();
+    const variants = {
+      頭: "头", 長: "长", 無: "无", 盡: "尽", 關: "关", 戰: "战", 週: "周", 點: "点",
+      擊: "击", 護: "护", 衛: "卫", 級: "级", 隊: "队", 動: "动", 風: "风", 電: "电",
+      雲: "云", 霧: "雾", 蝕: "蚀", 終: "终", 夢: "梦", 鋒: "锋", 衝: "冲", 櫻: "樱",
+      鐵: "铁", 貓: "猫", 鳳: "凤", 龍: "龙",
+    };
+    const normalize = (value) => String(value ?? "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/[頭長無盡關戰週點擊護衛級隊動風電雲霧蝕終夢鋒衝櫻鐵貓鳳龍]/g, (char) => variants[char] ?? char);
+    const normalizedTitle = normalize(title);
+    const normalizedName = normalize(stageName);
     if (!normalizedTitle || !normalizedName) return false;
     if (normalizedTitle === normalizedName) return true;
     return ["·", "・", "-", "—", ":"].some((separator) => {
@@ -2872,6 +2883,33 @@
         normalizedTitle.endsWith(`${separator}${normalizedName}`);
     });
   }
+  // end testable:matchesStageTitle
+
+  // testable:readPreparationStage
+  function readPreparationStage(props, title, hookStage = null) {
+    const candidates = [];
+    const push = (value) => {
+      if (!value || typeof value !== "object" || value.id == null || typeof value.name !== "string") return;
+      const id = Number(value.id);
+      const name = value.name.trim();
+      if (!Number.isFinite(id) || !name) return;
+      candidates.push({ id, name });
+    };
+    push(props?.selected);
+    push(props?.stage);
+    push(props?.currentStage);
+    push(hookStage);
+    const catalogStages = props?.catalog?.stages;
+    if (Array.isArray(catalogStages) && title) {
+      for (const stage of catalogStages) {
+        if (stage && typeof stage.name === "string" && matchesStageTitle(title, stage.name)) push(stage);
+      }
+    }
+    if (!candidates.length) return null;
+    const normalizedTitle = String(title ?? "");
+    return candidates.find((stage) => matchesStageTitle(title, stage.name) || normalizedTitle.includes(stage.name)) || candidates[0];
+  }
+  // end testable:readPreparationStage
 
   // testable:preparationTeamIds
   function preparationTeamIds(props, dialog) {
@@ -2906,7 +2944,7 @@
           candidate.catalog && candidate.state &&
           Array.isArray(candidate.team) && typeof candidate.onStart === "function") {
         props = candidate;
-        stage = readStageFromFiber(fiber, title);
+        stage = readPreparationStage(candidate, title, readStageFromFiber(fiber, title));
         break;
       }
       fiber = fiber.return;
